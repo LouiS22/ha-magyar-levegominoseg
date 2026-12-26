@@ -2,6 +2,18 @@
 
 A 2.2.0 előtti változatok nem jelentek meg a GitHubon, itt csak a teljesség kedvéért szerepelnek.
 
+## 2.4.0 (2026-12-26)
+
+### Újdonságok
+
+- Új, választható megjelenés, a **Kompakt**: egysoros kártya, akkora, mint egy csempe. A kis kép ugyanazt a teret mutatja, mint a Városkép, a pára itt is a fokozatot követi.
+- Széles helyen a szennyezők értéke és fokozata is látszik, a legrosszabb elöl. Alul az elmúlt 72 óra fokozatai futnak végig. Mindkettő kikapcsolható.
+- Az „Entitás szerint” fül a Városkép mellett a Kompakt kártyát is felajánlja (Home Assistant 2026.6-tól).
+
+### Frissítés
+
+A meglévő kártyák megjelenése nem változik. A Kompaktot a kártya beállításaiban, a **Megjelenés** mezőben választhatod ki.
+
 ## 2.3.1 (2026-12-26)
 
 ### Változások

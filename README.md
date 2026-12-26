@@ -26,7 +26,7 @@ Home Assistant 2026.2 vagy újabb kell hozzá.
 ### ZIP-ből, a telepítővel
 
 1. Töltsd le a legfrissebb kiadás forráskódját (**Source code, zip**), és csomagold ki a Home Assistant konfigurációs mappájába.
-2. A Terminal kiegészítőben futtasd a kicsomagolt mappából a telepítőt, például: `sh /config/ha-magyar-levegominoseg-2.3.1/install.sh`
+2. A Terminal kiegészítőben futtasd a kicsomagolt mappából a telepítőt, például: `sh /config/ha-magyar-levegominoseg-2.4.0/install.sh`
 3. Indítsd újra a Home Assistantot.
 
 ### Kézzel
@@ -77,7 +77,7 @@ YAML-ban, a `type` kivételével minden elhagyható:
 
 ```yaml
 type: custom:magyar-levegominoseg-card
-design: varoskep        # vagy: reszecskek
+design: varoskep        # vagy: reszecskek, kompakt
 name: Otthon
 language: hu             # vagy: en
 show_pollutants: true
@@ -92,6 +92,7 @@ pollutants:
 
 - **Városkép** (`varoskep`, alapértelmezett): minél szennyezettebb a levegő, annál jobban eltűnik a párában a tér. Világos témában nappal, sötétben éjszaka van. Az idősávon visszahúzva a rajz és a fokozatok az adott órát mutatják.
 - **Részecskék** (`reszecskek`): az eredeti változat, szennyezőnkénti idősorral.
+- **Kompakt** (`kompakt`): egysoros, csempe méretű kártya. Keskenyen a fokozat látszik, szélesebben a szennyezők is. A `show_pollutants` és a `show_history` itt is működik.
 
 ### Frissítés az 1.x változatról
 

@@ -9,7 +9,7 @@
   const DOMAIN = "hu_levegominoseg";
   const ORDER = ["pm2_5", "pm10", "no2", "o3", "so2", "co", "benzol"];
   const DAILY_MEAN = new Set(["pm2_5", "pm10", "benzol"]);
-  const DESIGNS = ["varoskep", "reszecskek"];
+  const DESIGNS = ["varoskep", "reszecskek", "kompakt"];
   const HOUR = 3600000;
   const TZ = "Europe/Budapest";
 
@@ -33,7 +33,7 @@
       scale: "Fokozatok a magyar index szerint.",
       modelled: "Számítás: {t}",
       reading: "Érték: {t}",
-      designs: { varoskep: "Városkép", reszecskek: "Részecskék" },
+      designs: { varoskep: "Városkép", reszecskek: "Részecskék", kompakt: "Kompakt" },
       timeline: "Időpont az elmúlt 72 órában",
       strips: "Az elmúlt 72 óra fokozatai óránként",
       and: " és ",
@@ -68,7 +68,7 @@
       scale: "Rated on the Hungarian index.",
       modelled: "Calculated {t}",
       reading: "Value from {t}",
-      designs: { varoskep: "Cityscape", reszecskek: "Particles" },
+      designs: { varoskep: "Cityscape", reszecskek: "Particles", kompakt: "Compact" },
       timeline: "Time within the past 72 hours",
       strips: "Hourly categories over the past 72 hours",
       and: " and ",
@@ -112,6 +112,13 @@
       }
       return `<svg class="p p${layer}" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="g${layer}"><stop offset="0" class="s"/><stop offset=".35" class="s" stop-opacity=".7"/><stop offset="1" class="s" stop-opacity="0"/></radialGradient></defs><g fill="url(#g${layer})">${dots}</g></svg>`;
     }).join("");
+  }
+
+  /** Az összesített fokozat óránként: a legrosszabb szennyező dönt. */
+  function overall(all) {
+    const lines = Object.values(all).map((p) => p.history);
+    const n = Math.max(0, ...lines.map((h) => h.length));
+    return Array.from({ length: n }, (_, i) => Math.max(0, ...lines.map((h) => Number(h[i - (n - h.length)]) || 0)));
   }
 
   const BAR = [0, 6, 9.6, 13.2, 16.8, 20.4, 24];
@@ -290,9 +297,9 @@
   };
 
   const CITY_CSS = `
-    ha-card.city { --w0: #d9b38c; --w1: #c98f70; --w2: #e3cda4; --roof: #8d5442; --trimc: #f3e6cf; --glass: #6d7f8c; --lamp: #6d7f8c;
+    ha-card.city, ha-card.mini { --w0: #d9b38c; --w1: #c98f70; --w2: #e3cda4; --roof: #8d5442; --trimc: #f3e6cf; --glass: #6d7f8c; --lamp: #6d7f8c;
       --hillc: #a8c4c0; --farc: #a9b4bb; --green: #5f9a63; --firc: #3f7d5c; --wood: #5b4a3f; --lawn: #7fae72; --disc: #fff3c4; }
-    :host([dark]) ha-card.city { --w0: #3f3a44; --w1: #37323e; --w2: #48424b; --roof: #251f2b; --trimc: #5a5360; --glass: #232833; --lamp: #ffd27a;
+    :host([dark]) ha-card.city, :host([dark]) ha-card.mini { --w0: #3f3a44; --w1: #37323e; --w2: #48424b; --roof: #251f2b; --trimc: #5a5360; --glass: #232833; --lamp: #ffd27a;
       --hillc: #16303a; --farc: #1d3440; --green: #21453a; --firc: #193a33; --wood: #14181c; --lawn: #1d3a30; --disc: #f4efdc; }
     .scene { position: relative; overflow: hidden; height: 268px; background: linear-gradient(180deg, var(--sky1), var(--sky2)); transition: background .25s; }
     .town { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -342,6 +349,62 @@
       .city .foot { margin-top: 0; }
       .scene .word.long { font-size: 30px; }
     }`;
+
+  /** A légkör színei és a pára sűrűsége egy fokozathoz. */
+  function setAir(card, dark, level) {
+    const [sky1, sky2, fog, f1, f2, f3, f4] = AIR[dark ? "night" : "day"][level];
+    for (const [k, v] of Object.entries({ sky1, sky2, fog, f1, f2, f3, f4, clear: Math.max(0, 1 - f1) })) card.style.setProperty(`--${k}`, v);
+  }
+
+  // ── Kompakt ───────────────────────────────────────────────────────────
+  // Ugyanaz a tér, bélyegképnyi méretben: három ház, egy fa és a pára.
+  const STAMP = (() => {
+    const panes = (x, y, cols, rows) => {
+      let d = "";
+      for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) d += `M${x + i * 5} ${y + j * 6}h2.6v3.4h-2.6z`;
+      return d;
+    };
+    const fog = (k) => `<rect class="mist f${k}" width="48" height="48"/>`;
+    return `<svg class="stamp" viewBox="0 0 48 48" aria-hidden="true"><circle class="disc" cx="36" cy="11" r="4.6"/>
+      <path class="far" d="M0 48V27h7v-5h8v7h6V18l2.5-9L26 18v9h7v-4h8v5h7v20z"/>${fog(2)}
+      <path class="w0" d="M-1 48V29h18v19z"/><path class="w1" d="M17 48V23h16v25z"/><path class="w2" d="M33 48V31h16v17z"/>
+      <path class="roof" d="M-2 29l3-4h14l3 4zM16 23l3-4h12l3 4zM32 31l3-4h15v4z"/>
+      <path class="dark" d="${panes(2.4, 32, 3, 2)}${panes(19.4, 26.5, 3, 3)}${panes(35.4, 34, 3, 1)}"/>
+      <path class="lit" d="${panes(7.4, 32, 1, 1)}${panes(24.4, 32.5, 1, 1)}${panes(40.4, 34, 1, 1)}"/>${fog(3)}
+      <path class="park" d="M0 45h48v3H0z"/><path class="trunk" d="M37.3 40h1.4v6h-1.4z"/><circle class="crown" cx="38" cy="38.5" r="4.6"/>${fog(4)}</svg>`;
+  })();
+  const MINI_CSS = `
+    ha-card.mini { justify-content: center; min-height: 56px; position: relative; }
+    .mini .hit { display: flex; align-items: center; gap: 10px; padding: 7px 12px 7px 8px; width: 100%; min-width: 0; }
+    .mini.strips .hit { padding-bottom: 12px; padding-top: 6px; }
+    .stamp { flex: none; width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(180deg, var(--sky1), var(--sky2)); }
+    .mini.strips .stamp { width: 38px; height: 38px; }
+    .mist { fill: var(--fog); }
+    .who { flex: 1 1 auto; min-width: 0; }
+    .who b { display: block; font-size: 16px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+    .who span { display: block; font-size: 12px; line-height: 1.35; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .who span.old { color: var(--error-color, #c62828); }
+    .who .at { display: none; }
+    .cells { display: none; flex: none; gap: 14px; }
+    .cell { font-size: 14px; font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .cell i { display: block; font-style: normal; font-size: 11px; font-weight: 400; color: var(--soft); }
+    .cell .steps { width: 44px; height: 6px; gap: 2px; margin-top: 4px; }
+    .cell .steps i { height: 2px; border-radius: 1px; } .cell .steps i.on { height: 6px; }
+    .line { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; pointer-events: none; }
+    .line .strip { height: 7px; }
+    .mini .msg { padding: 8px 12px; font-size: 12px; line-height: 1.35; }
+    .mini .msg b { margin: 0; }
+    @container (max-width: 259px) {
+      .who b.long { font-size: 13px; line-height: 1.15; } .who b.long + span:not(.old) { display: none; }
+    }
+    @container (min-width: 340px) and (max-width: 459px) {
+      .hit:has(.cells) .who b.long { font-size: 13px; line-height: 1.15; } .hit:has(.cells) .who b.long + span:not(.old) { display: none; }
+    }
+    .who b.long:has(+ .old) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @container (min-width: 260px) { .who .at { display: inline; } }
+    @container (min-width: 340px) { .cells { display: flex; } .cell:nth-child(n+4) { display: none; } .who .at { display: none; } }
+    @container (min-width: 460px) { .who .at { display: inline; } }
+    @container (min-width: 640px) { .cell:nth-child(n+4) { display: block; } .cells { gap: 18px; } }`;
 
   class MagyarLevegominosegCard extends HTMLElement {
     constructor() {
@@ -410,11 +473,14 @@
 
     getCardSize() {
       const c = this._config ?? {};
+      if (c.design === "kompakt") return 1;
       return 4 + (c.show_pollutants ? 4 : 0);
     }
 
     getGridOptions() {
-      return { columns: 12, min_columns: 6 };
+      return this._config?.design === "kompakt"
+        ? { columns: 6, rows: 1, min_columns: 4, min_rows: 1, max_rows: 2 }
+        : { columns: 12, min_columns: 6 };
     }
 
     set hass(hass) {
@@ -469,6 +535,7 @@
       const source = t.sources[a.source] ? a.source : "hungaromet";
       const stamp = old ? t.stale : { open_meteo: t.modelled, entities: t.reading }[source] ?? t.measured;
       const foot = `<div class="foot">${note ? `${note}<br>` : ""}${source === "hungaromet" ? "" : `${t.scale}<br>`}${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noreferrer">${t.sources[source]}</a>` : t.sources[source]}</div>`;
+      if (this._config.design === "kompakt") return this._renderMini({ id, title, level, at, old, keys, all });
       if (this._config.design === "varoskep") return this._renderCity({ id, title, level, at, old, stamp, keys, all, foot });
 
       this.shadowRoot.innerHTML = `<style>${CSS}</style>
@@ -507,10 +574,7 @@
 
     _renderCity({ id, title, level, at, old, stamp, keys, all, foot }) {
       const t = this._t;
-      // Az összesített fokozat óránként: a legrosszabb szennyező dönt.
-      const lines = Object.values(all).map((p) => p.history);
-      const n = Math.max(0, ...lines.map((h) => h.length));
-      const total = Array.from({ length: n }, (_, i) => Math.max(0, ...lines.map((h) => Number(h[i - (n - h.length)]) || 0)));
+      const total = overall(all), n = total.length;
       const history = this._config.show_history && n > 1 && Number.isFinite(at);
       const steps = '<span class="steps"><i></i><i></i><i></i><i></i><i></i><i></i></span>';
       const tile = (k) => {
@@ -544,8 +608,7 @@
       const show = (index) => {
         const now = index === n - 1 || !history;
         const lv = now ? level : total[index];
-        const [sky1, sky2, fog, f1, f2, f3, f4] = AIR[this.hasAttribute("dark") ? "night" : "day"][lv];
-        for (const [k, v] of Object.entries({ sky1, sky2, fog, f1, f2, f3, f4, clear: Math.max(0, 1 - f1) })) card.style.setProperty(`--${k}`, v);
+        setAir(card, this.hasAttribute("dark"), lv);
         const word = lv ? t.levels[lv - 1] : t.noData, ms = at - (n - 1 - index) * HOUR;
         $(".word").textContent = word;
         $(".word").classList.toggle("long", word.length > 11);
@@ -585,8 +648,36 @@
       for (const type of ["pointerleave", "pointerup", "pointercancel", "touchend", "blur"]) input.addEventListener(type, reset);
     }
 
+    /** Egysoros változat: bélyegkép, fokozat, és ha elfér, a szennyezők is. */
+    _renderMini({ id, title, level, at, old, keys, all }) {
+      const t = this._t;
+      const word = level ? t.levels[level - 1] : t.noData;
+      const time = Number.isFinite(at) ? this._time(at, old) : "";
+      const total = overall(all), strips = this._config.show_history && total.length > 1;
+      // Szűk helyen csak három fér ki, ezért a legrosszabb áll elöl.
+      const cells = [...keys].sort((a, b) => (all[b].level || 0) - (all[a].level || 0)).map((k) => {
+        const { value, level: l } = all[k];
+        const number = value == null ? "–" : new Intl.NumberFormat(this._lang, { maximumFractionDigits: value >= 100 ? 0 : 1 }).format(value);
+        const label = l ? t.levels[l - 1] : value == null ? t.noData : t.unrated;
+        return `<span class="cell" title="${t.names[k]}: ${number}${value == null ? "" : " µg/m³"}, ${label.toLowerCase()}" style="--tone:var(--l${l || 1})"><i>${formula(k, this._lang)}</i>${number}
+          <span class="steps">${[1, 2, 3, 4, 5, 6].map((n) => `<i class="${n === l ? "on" : ""}"></i>`).join("")}</span></span>`;
+      }).join("");
+      this.shadowRoot.innerHTML = `<style>${CSS}${CITY_CSS}${MINI_CSS}</style>
+        <ha-card class="mini ${strips ? "strips" : ""}">
+          <button class="hit" data-more="${esc(id)}">${STAMP}
+            <span class="who"><b class="${word.length > 11 ? "long" : ""}">${word}</b><span class="${old ? "old" : ""}">${
+              old ? fill(t.stale, { t: time }) : `${esc(title)}${time ? `<span class="at">, ${time}</span>` : ""}`}</span></span>
+            ${cells ? `<span class="cells">${cells}</span>` : ""}
+          </button>
+          ${strips ? `<div class="line">${strip(total.join(""))}</div>` : ""}
+        </ha-card>`;
+      setAir(this.shadowRoot.querySelector("ha-card"), this.hasAttribute("dark"), level);
+      this.shadowRoot.querySelector(".hit").addEventListener("click", () => this._moreInfo(id));
+    }
+
     _message(text, title) {
-      this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card><div class="msg">${title ? `<b>${esc(title)}</b>` : ""}${esc(text)}</div></ha-card>`;
+      const mini = this._config.design === "kompakt";
+      this.shadowRoot.innerHTML = `<style>${CSS}${mini ? MINI_CSS : ""}</style><ha-card class="${mini ? "mini" : ""}"><div class="msg">${title ? `<b>${esc(title)}</b>` : ""}${esc(text)}</div></ha-card>`;
     }
 
     _stationName(id, attributes) {
@@ -686,7 +777,8 @@
     window.customCards.push({
       type: TYPE, name: t.cardName, description: t.cardDesc, preview: true,
       // Bármelyik szenzorunkat választja valaki, ezt a kártyát ajánljuk.
-      getEntitySuggestion: (hass, id) => (hass.entities?.[id]?.platform === DOMAIN ? { config: { type: `custom:${TYPE}`, design: DESIGNS[0] } } : null),
+      getEntitySuggestion: (hass, id) => (hass.entities?.[id]?.platform === DOMAIN
+        ? ["varoskep", "kompakt"].map((design) => ({ label: t.designs[design], config: { type: `custom:${TYPE}`, design } })) : null),
     });
   }
 })();
