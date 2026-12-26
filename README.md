@@ -4,9 +4,13 @@ A Budapest Teleki tér mérőállomás óránkénti adatai a HungaroMet mérőh�
 
 ![Városkép](docs/varoskep.webp)
 
-*A Városkép megjelenés. Alatta a Részecskék.*
+*A Városkép megjelenés. Alatta a Részecskék, majd a Kompakt.*
 
 ![Részecskék](docs/reszecskek.webp)
+
+![Kompakt, világos és sötét témában](docs/kompakt.svg)
+
+*A Kompakt fél és teljes szélességben, világos és sötét témában. A jobb felső kártyán ki van kapcsolva a 72 órás sáv.*
 
 ## Mit kapsz
 
@@ -93,6 +97,10 @@ pollutants:
 - **Városkép** (`varoskep`, alapértelmezett): minél szennyezettebb a levegő, annál jobban eltűnik a párában a tér. Világos témában nappal, sötétben éjszaka van. Az idősávon visszahúzva a rajz és a fokozatok az adott órát mutatják.
 - **Részecskék** (`reszecskek`): az eredeti változat, szennyezőnkénti idősorral.
 - **Kompakt** (`kompakt`): egysoros, csempe méretű kártya. Keskenyen a fokozat látszik, szélesebben a szennyezők is. A `show_pollutants` és a `show_history` itt is működik.
+
+![A Kompakt kártya a hat fokozattal](docs/kompakt-fokozatok.svg)
+
+*A Kompakt a hat fokozattal, kitalált értékekkel.*
 
 ### Frissítés az 1.x változatról
 
