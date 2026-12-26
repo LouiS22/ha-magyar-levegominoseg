@@ -1,0 +1,30 @@
+name: Kiadasi naplo
+
+on:
+  push:
+    branches: [main]
+    paths: [CHANGELOG.md]
+  workflow_run:
+    workflows: [Csomag]
+    types: [completed]
+  workflow_dispatch:
+
+jobs:
+  naplo:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          [ -f CHANGELOG.md ] || exit 0
+          for tag in $(gh release list --limit 100 --json tagName --jq '.[].tagName'); do
+            awk -v v="${tag#v}" '/^## /{p=($2==v);next} p' CHANGELOG.md > "$RUNNER_TEMP/n.md"
+            if [ -s "$RUNNER_TEMP/n.md" ]; then
+              gh release edit "$tag" --notes-file "$RUNNER_TEMP/n.md"
+            fi
+          done
