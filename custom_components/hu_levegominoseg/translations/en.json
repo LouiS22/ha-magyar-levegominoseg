@@ -31,6 +31,9 @@
     },
     "abort": {
       "already_configured": "You have already added this station."
+    },
+    "create_entry": {
+      "reload": "Done. **Reload the page** to get the card (Ctrl+F5 on a computer; on a phone, close and reopen the app). Then edit a dashboard, choose **Add card > By card** and search for **Teleki tér air quality**."
     }
   },
   "options": {

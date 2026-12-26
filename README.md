@@ -26,7 +26,7 @@ Home Assistant 2026.2 vagy újabb kell hozzá.
 ### ZIP-ből, a telepítővel
 
 1. Töltsd le a legfrissebb kiadás forráskódját (**Source code, zip**), és csomagold ki a Home Assistant konfigurációs mappájába.
-2. A Terminal kiegészítőben futtasd a kicsomagolt mappából a telepítőt, például: `sh /config/ha-magyar-levegominoseg-2.2.0/install.sh`
+2. A Terminal kiegészítőben futtasd a kicsomagolt mappából a telepítőt, például: `sh /config/ha-magyar-levegominoseg-2.2.1/install.sh`
 3. Indítsd újra a Home Assistantot.
 
 ### Kézzel
@@ -36,7 +36,10 @@ Másold a `custom_components/hu_levegominoseg` mappát a konfigurációs mappád
 ## Beállítás
 
 1. **Beállítások > Eszközök és szolgáltatások > Integráció hozzáadása > Teleki téri levegőminőség**. Válaszd ki az adatforrást.
-2. A műszerfalon: **Kártya hozzáadása > Teleki téri levegőminőség**. A kártya magától megtalálja az adatokat, erőforrást nem kell felvenni. Ha nem látszik, frissítsd a böngészőt (Ctrl+F5).
+2. **Frissítsd az oldalt**: számítógépen Ctrl+F5, telefonon zárd be teljesen, majd nyisd meg újra az alkalmazást.
+3. A műszerfalon: **Kártya hozzáadása > Kártya szerint**, és keress rá a **Teleki téri levegőminőség** névre. A kártya magától megtalálja az adatokat, erőforrást nem kell felvenni.
+
+**Nem látod a kártyát a választóban?** Letöltés és újraindítás után az integrációt is hozzá kell adni (1. pont), a kártya csak ezután töltődik be. Ha ez megvan, frissítsd az oldalt. A választó az **Entitás szerint** füllel nyílik meg, a kártya a **Kártya szerint** fülön van.
 
 ### Adatforrás
 

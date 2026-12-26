@@ -81,7 +81,13 @@ class AirQualityConfigFlow(ConfigFlow, domain=DOMAIN):
     async def _create(self, options: dict[str, Any]) -> ConfigFlowResult:
         await self.async_set_unique_id(str(STATION_ID))
         self._abort_if_unique_id_configured()
-        return self.async_create_entry(title=STATION_NAME, data={}, options=options)
+        return self.async_create_entry(
+            title=STATION_NAME,
+            # A nyitott oldalak csak újratöltés után ismerik meg a kártyát.
+            description="reload",
+            data={},
+            options=options,
+        )
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None

@@ -31,6 +31,9 @@
     },
     "abort": {
       "already_configured": "Ezt a mérőállomást már felvetted."
+    },
+    "create_entry": {
+      "reload": "Kész. A kártyához **frissítsd az oldalt** (számítógépen Ctrl+F5, telefonon zárd be és nyisd meg újra az alkalmazást). Utána a műszerfal szerkesztésekor a **Kártya hozzáadása > Kártya szerint** fülön, a **Teleki téri levegőminőség** névre keresve találod."
     }
   },
   "options": {

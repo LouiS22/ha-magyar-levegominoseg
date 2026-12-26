@@ -670,7 +670,8 @@
   if (!window.customCards.some((c) => c.type === TYPE)) {
     window.customCards.push({
       type: TYPE, name: t.cardName, description: t.cardDesc, preview: true,
-      getEntitySuggestion: (hass, id) => (isIndex(hass, id) ? { config: { type: `custom:${TYPE}`, design: DESIGNS[0] } } : null),
+      // Bármelyik szenzorunkat választja valaki, ezt a kártyát ajánljuk.
+      getEntitySuggestion: (hass, id) => (hass.entities?.[id]?.platform === DOMAIN ? { config: { type: `custom:${TYPE}`, design: DESIGNS[0] } } : null),
     });
   }
 })();

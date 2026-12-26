@@ -70,4 +70,5 @@ echo
 echo "Következő lépések:"
 echo "  1. Indítsd újra a Home Assistantot."
 echo "  2. Beállítások > Eszközök és szolgáltatások > Integráció hozzáadása > Teleki téri levegőminőség"
-echo "  3. Műszerfal szerkesztése > Kártya hozzáadása > Teleki téri levegőminőség"
+echo "  3. Frissítsd az oldalt a böngészőben, vagy indítsd újra a telefonos alkalmazást."
+echo "  4. Műszerfal szerkesztése > Kártya hozzáadása > Kártya szerint > Teleki téri levegőminőség"
