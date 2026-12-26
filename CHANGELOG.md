@@ -1,0 +1,68 @@
+# Kiadási napló
+
+A 2.2.0 előtti változatok nem jelentek meg a GitHubon, itt csak a teljesség kedvéért szerepelnek.
+
+## 2.2.1 (2026-12-26)
+
+Könnyebb megtalálni a kártyát a telepítés után.
+
+### Újdonságok
+
+- Az integráció hozzáadása után üzenet jelzi, hogy frissíteni kell az oldalt, és hol található a kártya.
+- Az „Entitás szerint” fülön a Teleki téri állomás bármelyik szenzora felajánlja a kártyát, nem csak a levegőminőségi index. Ehhez Home Assistant 2026.6 vagy újabb kell.
+
+### Dokumentáció
+
+- A README-be bekerült, mit tegyél, ha a kártya nem látszik a kártyaválasztóban.
+- A telepítő pontosabb lépéseket ír ki a végén.
+
+### Frissítés
+
+Nincs teendő. Frissítés után indítsd újra a Home Assistantot, majd töltsd újra az oldalt.
+
+## 2.2.0 (2026-12-26)
+
+Az első nyilvános kiadás. Választható adatforrás, minden esetben a magyar levegőminőségi index hat fokozatával.
+
+### Újdonságok
+
+- **Három adatforrás**, az integráció fogaskerék ikonjával bármikor átállítható:
+  - HungaroMet: a Teleki tér mérőállomásának mért adatai (alapbeállítás)
+  - Open-Meteo: a CAMS európai modell számított értékei a Teleki tér környékére
+  - Saját szenzorok a Home Assistantból, µg/m³ vagy mg/m³ mértékegységgel
+- Az Open-Meteónál és a saját szenzoroknál az integráció a hivatalos magyar határértékekkel számolja a fokozatot. A PM2,5, a PM10 és a benzol 24 órás átlagból kap fokozatot, legalább 18 órányi adatból.
+- A kártya kiírja, melyik forrásból származnak az adatok.
+- Ha már van mért érték, de fokozat még nem számolható, a kártya „Még nincs fokozat” feliratot mutat.
+
+### Tudnivalók
+
+- Forrásváltáskor a levegőminőségi index entitása megmarad. Az új forrásban nem szereplő szennyezők szenzorai törlődnek.
+- Az Open-Meteo modellt használ, nem mérést, ezért a fokozata eltérhet a mérőállomásétól. Csak nem kereskedelmi célra ingyenes.
+
+## 2.1.0 (2026-12-26)
+
+### Újdonságok
+
+- Új megjelenés, a **Városkép**: egy tér rajza, amelyet annál sűrűbb pára takar, minél szennyezettebb a levegő. Világos témában nappal, sötétben éjszaka van.
+- Az idősávon visszahúzva a rajz és a fokozatok az elmúlt 72 óra bármelyik óráját megmutatják.
+- A kártya beállításaiban választani lehet a Városkép és az eredeti Részecskék megjelenés között. Az alapértelmezett a Városkép.
+
+## 2.0.0 (2026-12-26)
+
+### Változások
+
+- Az integráció a mérőhálózatból kizárólag a Budapest Teleki tér állomást kérdezi le.
+- Megszűnt az állomásválasztás és az országos térkép.
+- A kártya magától megtalálja az adatokat, nem kell entitást megadni.
+
+### Frissítés az 1.0.0-ról
+
+Ha más állomást vettél fel, töröld a bejegyzését az Eszközök és szolgáltatások oldalon, majd add hozzá újra az integrációt.
+
+## 1.0.0 (2026-12-26)
+
+### Újdonságok
+
+- Integráció a HungaroMet mérőállomásainak óránkénti adataival, beállító varázslóval.
+- Grafikus kártya az aktuális fokozattal, 72 órás idősorral és országos térképpel.
+- Telepítő parancsfájl és HACS-támogatás.

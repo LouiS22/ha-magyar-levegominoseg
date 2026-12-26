@@ -113,6 +113,10 @@ actions:
 - Alapbeállításban az integráció a HungaroMet nyilvános térképének adatszolgáltatását használja, 20 percenként. Ez nem dokumentált API: ha a HungaroMet megváltoztatja, az integrációt frissíteni kell.
 - A HungaroMetnél a mérés órája dátum és időzóna nélkül érkezik. Az integráció UTC-ként értelmezi, és magyar időre átváltva mutatja. Ezt a forrás nem dokumentálja, ezért ha egyórás eltérést látsz, jelezd.
 
+## Változások
+
+A változatok leírása a [kiadási naplóban](CHANGELOG.md) olvasható.
+
 ## Eltávolítás
 
 Töröld az integrációt az Eszközök és szolgáltatások oldalon, majd HACS-ban a letöltést (vagy `sh install.sh --uninstall`), és indítsd újra a Home Assistantot.
