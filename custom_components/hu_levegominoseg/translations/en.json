@@ -1,0 +1,217 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Choose a data source",
+        "description": "All three sources are rated on the six levels of the Hungarian air quality index. You can switch the source later.",
+        "data": {
+          "source": "Data source"
+        }
+      },
+      "entities": {
+        "title": "Choose sensors",
+        "description": "Choose at least one. The unit can be µg/m³ or mg/m³. PM2.5, PM10 and benzene need at least 18 hours of data from the past 24 hours to be rated.",
+        "data": {
+          "pm2_5": "PM2.5",
+          "pm10": "PM10",
+          "no2": "Nitrogen dioxide",
+          "o3": "Ozone",
+          "so2": "Sulphur dioxide",
+          "co": "Carbon monoxide",
+          "benzol": "Benzene"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The data source can't be reached right now. Try again in a few minutes or choose another one.",
+      "no_entities": "Choose at least one sensor.",
+      "own_entity": "This sensor belongs to this integration. Choose another one.",
+      "entity_not_found": "This sensor was not found.",
+      "wrong_unit": "The unit of the sensor must be µg/m³ or mg/m³."
+    },
+    "abort": {
+      "already_configured": "You have already added this station."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Choose a data source",
+        "description": "All three sources are rated on the six levels of the Hungarian air quality index. You can switch the source later.",
+        "data": {
+          "source": "Data source"
+        }
+      },
+      "entities": {
+        "title": "Choose sensors",
+        "description": "Choose at least one. The unit can be µg/m³ or mg/m³. PM2.5, PM10 and benzene need at least 18 hours of data from the past 24 hours to be rated.",
+        "data": {
+          "pm2_5": "PM2.5",
+          "pm10": "PM10",
+          "no2": "Nitrogen dioxide",
+          "o3": "Ozone",
+          "so2": "Sulphur dioxide",
+          "co": "Carbon monoxide",
+          "benzol": "Benzene"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The data source can't be reached right now. Try again in a few minutes or choose another one.",
+      "no_entities": "Choose at least one sensor.",
+      "own_entity": "This sensor belongs to this integration. Choose another one.",
+      "entity_not_found": "This sensor was not found.",
+      "wrong_unit": "The unit of the sensor must be µg/m³ or mg/m³."
+    }
+  },
+  "selector": {
+    "source": {
+      "options": {
+        "hungaromet": "HungaroMet: the Teleki tér station (measured)",
+        "open_meteo": "Open-Meteo: CAMS model for Teleki tér (calculated)",
+        "entities": "My own Home Assistant sensors"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "index": {
+        "name": "Air quality index",
+        "state": {
+          "excellent": "Excellent",
+          "good": "Good",
+          "moderate": "Moderate",
+          "poor": "Poor",
+          "very_poor": "Very poor",
+          "extremely_poor": "Extremely poor"
+        }
+      },
+      "measured_at": {
+        "name": "Last measurement"
+      },
+      "pm2_5": {
+        "name": "PM2.5",
+        "state_attributes": {
+          "category": {
+            "name": "Category",
+            "state": {
+              "excellent": "Excellent",
+              "good": "Good",
+              "moderate": "Moderate",
+              "poor": "Poor",
+              "very_poor": "Very poor",
+              "extremely_poor": "Extremely poor"
+            }
+          }
+        }
+      },
+      "pm10": {
+        "name": "PM10",
+        "state_attributes": {
+          "category": {
+            "name": "Category",
+            "state": {
+              "excellent": "Excellent",
+              "good": "Good",
+              "moderate": "Moderate",
+              "poor": "Poor",
+              "very_poor": "Very poor",
+              "extremely_poor": "Extremely poor"
+            }
+          }
+        }
+      },
+      "no2": {
+        "name": "Nitrogen dioxide",
+        "state_attributes": {
+          "category": {
+            "name": "Category",
+            "state": {
+              "excellent": "Excellent",
+              "good": "Good",
+              "moderate": "Moderate",
+              "poor": "Poor",
+              "very_poor": "Very poor",
+              "extremely_poor": "Extremely poor"
+            }
+          }
+        }
+      },
+      "o3": {
+        "name": "Ozone",
+        "state_attributes": {
+          "category": {
+            "name": "Category",
+            "state": {
+              "excellent": "Excellent",
+              "good": "Good",
+              "moderate": "Moderate",
+              "poor": "Poor",
+              "very_poor": "Very poor",
+              "extremely_poor": "Extremely poor"
+            }
+          }
+        }
+      },
+      "so2": {
+        "name": "Sulphur dioxide",
+        "state_attributes": {
+          "category": {
+            "name": "Category",
+            "state": {
+              "excellent": "Excellent",
+              "good": "Good",
+              "moderate": "Moderate",
+              "poor": "Poor",
+              "very_poor": "Very poor",
+              "extremely_poor": "Extremely poor"
+            }
+          }
+        }
+      },
+      "co": {
+        "name": "Carbon monoxide",
+        "state_attributes": {
+          "category": {
+            "name": "Category",
+            "state": {
+              "excellent": "Excellent",
+              "good": "Good",
+              "moderate": "Moderate",
+              "poor": "Poor",
+              "very_poor": "Very poor",
+              "extremely_poor": "Extremely poor"
+            }
+          }
+        }
+      },
+      "benzol": {
+        "name": "Benzene",
+        "state_attributes": {
+          "category": {
+            "name": "Category",
+            "state": {
+              "excellent": "Excellent",
+              "good": "Good",
+              "moderate": "Moderate",
+              "poor": "Poor",
+              "very_poor": "Very poor",
+              "extremely_poor": "Extremely poor"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "The data source can't be reached: {error}"
+    },
+    "station_not_found": {
+      "message": "The station is no longer part of the network."
+    },
+    "other_station": {
+      "message": "This entry belongs to another station. This version only uses {station}. Delete this entry and add the integration again if needed."
+    }
+  }
+}

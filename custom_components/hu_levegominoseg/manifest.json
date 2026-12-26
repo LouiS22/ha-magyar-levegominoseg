@@ -1,0 +1,22 @@
+{
+  "domain": "hu_levegominoseg",
+  "name": "Teleki téri levegőminőség",
+  "after_dependencies": [
+    "recorder"
+  ],
+  "codeowners": [
+    "@LouiS22"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http"
+  ],
+  "documentation": "https://github.com/LouiS22/ha-magyar-levegominoseg",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/LouiS22/ha-magyar-levegominoseg/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "2.2.0"
+}

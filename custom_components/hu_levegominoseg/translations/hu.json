@@ -1,0 +1,217 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Adatforrás kiválasztása",
+        "description": "A fokozatokat mindhárom forrásnál a magyar levegőminőségi index hat fokozata adja. A forrást később is átállíthatod.",
+        "data": {
+          "source": "Adatforrás"
+        }
+      },
+      "entities": {
+        "title": "Szenzorok kiválasztása",
+        "description": "Legalább egyet válassz. A mértékegység µg/m³ vagy mg/m³ lehet. A PM2,5, a PM10 és a benzol fokozatához legalább 18 órányi adat kell az elmúlt 24 órából.",
+        "data": {
+          "pm2_5": "PM2,5",
+          "pm10": "PM10",
+          "no2": "Nitrogén-dioxid",
+          "o3": "Ózon",
+          "so2": "Kén-dioxid",
+          "co": "Szén-monoxid",
+          "benzol": "Benzol"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Az adatforrás most nem érhető el. Próbáld újra néhány perc múlva, vagy válassz másikat.",
+      "no_entities": "Válassz legalább egy szenzort.",
+      "own_entity": "Ez a szenzor ebből az integrációból való. Válassz másikat.",
+      "entity_not_found": "Ez a szenzor nem található.",
+      "wrong_unit": "A szenzor mértékegysége µg/m³ vagy mg/m³ legyen."
+    },
+    "abort": {
+      "already_configured": "Ezt a mérőállomást már felvetted."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Adatforrás kiválasztása",
+        "description": "A fokozatokat mindhárom forrásnál a magyar levegőminőségi index hat fokozata adja. A forrást később is átállíthatod.",
+        "data": {
+          "source": "Adatforrás"
+        }
+      },
+      "entities": {
+        "title": "Szenzorok kiválasztása",
+        "description": "Legalább egyet válassz. A mértékegység µg/m³ vagy mg/m³ lehet. A PM2,5, a PM10 és a benzol fokozatához legalább 18 órányi adat kell az elmúlt 24 órából.",
+        "data": {
+          "pm2_5": "PM2,5",
+          "pm10": "PM10",
+          "no2": "Nitrogén-dioxid",
+          "o3": "Ózon",
+          "so2": "Kén-dioxid",
+          "co": "Szén-monoxid",
+          "benzol": "Benzol"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Az adatforrás most nem érhető el. Próbáld újra néhány perc múlva, vagy válassz másikat.",
+      "no_entities": "Válassz legalább egy szenzort.",
+      "own_entity": "Ez a szenzor ebből az integrációból való. Válassz másikat.",
+      "entity_not_found": "Ez a szenzor nem található.",
+      "wrong_unit": "A szenzor mértékegysége µg/m³ vagy mg/m³ legyen."
+    }
+  },
+  "selector": {
+    "source": {
+      "options": {
+        "hungaromet": "HungaroMet: a Teleki tér mérőállomása (mért adat)",
+        "open_meteo": "Open-Meteo: CAMS-modell a Teleki térre (számított adat)",
+        "entities": "Saját szenzorok a Home Assistantból"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "index": {
+        "name": "Levegőminőségi index",
+        "state": {
+          "excellent": "Kiváló",
+          "good": "Jó",
+          "moderate": "Megfelelő",
+          "poor": "Szennyezett",
+          "very_poor": "Erősen szennyezett",
+          "extremely_poor": "Rendkívül szennyezett"
+        }
+      },
+      "measured_at": {
+        "name": "Utolsó mérés"
+      },
+      "pm2_5": {
+        "name": "PM2,5",
+        "state_attributes": {
+          "category": {
+            "name": "Fokozat",
+            "state": {
+              "excellent": "Kiváló",
+              "good": "Jó",
+              "moderate": "Megfelelő",
+              "poor": "Szennyezett",
+              "very_poor": "Erősen szennyezett",
+              "extremely_poor": "Rendkívül szennyezett"
+            }
+          }
+        }
+      },
+      "pm10": {
+        "name": "PM10",
+        "state_attributes": {
+          "category": {
+            "name": "Fokozat",
+            "state": {
+              "excellent": "Kiváló",
+              "good": "Jó",
+              "moderate": "Megfelelő",
+              "poor": "Szennyezett",
+              "very_poor": "Erősen szennyezett",
+              "extremely_poor": "Rendkívül szennyezett"
+            }
+          }
+        }
+      },
+      "no2": {
+        "name": "Nitrogén-dioxid",
+        "state_attributes": {
+          "category": {
+            "name": "Fokozat",
+            "state": {
+              "excellent": "Kiváló",
+              "good": "Jó",
+              "moderate": "Megfelelő",
+              "poor": "Szennyezett",
+              "very_poor": "Erősen szennyezett",
+              "extremely_poor": "Rendkívül szennyezett"
+            }
+          }
+        }
+      },
+      "o3": {
+        "name": "Ózon",
+        "state_attributes": {
+          "category": {
+            "name": "Fokozat",
+            "state": {
+              "excellent": "Kiváló",
+              "good": "Jó",
+              "moderate": "Megfelelő",
+              "poor": "Szennyezett",
+              "very_poor": "Erősen szennyezett",
+              "extremely_poor": "Rendkívül szennyezett"
+            }
+          }
+        }
+      },
+      "so2": {
+        "name": "Kén-dioxid",
+        "state_attributes": {
+          "category": {
+            "name": "Fokozat",
+            "state": {
+              "excellent": "Kiváló",
+              "good": "Jó",
+              "moderate": "Megfelelő",
+              "poor": "Szennyezett",
+              "very_poor": "Erősen szennyezett",
+              "extremely_poor": "Rendkívül szennyezett"
+            }
+          }
+        }
+      },
+      "co": {
+        "name": "Szén-monoxid",
+        "state_attributes": {
+          "category": {
+            "name": "Fokozat",
+            "state": {
+              "excellent": "Kiváló",
+              "good": "Jó",
+              "moderate": "Megfelelő",
+              "poor": "Szennyezett",
+              "very_poor": "Erősen szennyezett",
+              "extremely_poor": "Rendkívül szennyezett"
+            }
+          }
+        }
+      },
+      "benzol": {
+        "name": "Benzol",
+        "state_attributes": {
+          "category": {
+            "name": "Fokozat",
+            "state": {
+              "excellent": "Kiváló",
+              "good": "Jó",
+              "moderate": "Megfelelő",
+              "poor": "Szennyezett",
+              "very_poor": "Erősen szennyezett",
+              "extremely_poor": "Rendkívül szennyezett"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Az adatforrás nem érhető el: {error}"
+    },
+    "station_not_found": {
+      "message": "A mérőállomás már nem szerepel a hálózatban."
+    },
+    "other_station": {
+      "message": "Ez a bejegyzés egy másik mérőállomásé. Ez a változat csak ezt az állomást használja: {station}. Töröld ezt a bejegyzést, és ha kell, add hozzá újra az integrációt."
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "entity": {
+    "sensor": {
+      "index": { "default": "mdi:weather-windy" },
+      "measured_at": { "default": "mdi:clock-check-outline" },
+      "benzol": { "default": "mdi:hexagon-outline" }
+    }
+  }
+}
