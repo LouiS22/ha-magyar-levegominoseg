@@ -2,6 +2,12 @@
 
 A 2.2.0 előtti változatok nem jelentek meg a GitHubon, itt csak a teljesség kedvéért szerepelnek.
 
+## 2.3.1 (2026-12-26)
+
+### Változások
+
+- A nitrogén-dioxid szenzor saját ikont kapott (`mdi:smog`) az általános molekula helyett.
+
 ## 2.3.0 (2026-12-26)
 
 Választható a magyar és az angol nyelv.

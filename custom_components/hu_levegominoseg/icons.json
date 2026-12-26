@@ -4,20 +4,26 @@
       "benzol_en": {
         "default": "mdi:hexagon-outline"
       },
+      "benzol_hu": {
+        "default": "mdi:hexagon-outline"
+      },
       "index_en": {
+        "default": "mdi:weather-windy"
+      },
+      "index_hu": {
         "default": "mdi:weather-windy"
       },
       "measured_at_en": {
         "default": "mdi:clock-check-outline"
       },
-      "benzol_hu": {
-        "default": "mdi:hexagon-outline"
-      },
-      "index_hu": {
-        "default": "mdi:weather-windy"
-      },
       "measured_at_hu": {
         "default": "mdi:clock-check-outline"
+      },
+      "no2_en": {
+        "default": "mdi:smog"
+      },
+      "no2_hu": {
+        "default": "mdi:smog"
       }
     }
   }
