@@ -1,0 +1,25 @@
+name: Kiadas
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - custom_components/*/manifest.json
+      - .github/workflows/kiadas.yaml
+  workflow_dispatch:
+
+jobs:
+  kiadas:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          v=$(sed -n 's/.*"version": "\(.*\)".*/\1/p' custom_components/*/manifest.json)
+          [ -n "$v" ] || exit 1
+          gh release view "v$v" >/dev/null 2>&1 && exit 0
+          awk -v v="$v" '/^## /{p=($2==v);next} p' CHANGELOG.md > "$RUNNER_TEMP/n.md"
+          gh release create "v$v" --target "$GITHUB_SHA" --title "$v" --notes-file "$RUNNER_TEMP/n.md"
