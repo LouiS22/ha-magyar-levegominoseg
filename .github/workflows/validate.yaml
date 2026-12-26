@@ -1,0 +1,45 @@
+name: Csomag
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  csomag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: ZIP -> kiadas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip=$(find . -maxdepth 1 -name '*.zip' | sort | tail -n 1)
+          [ -n "$zip" ] || exit 0
+          tmp=$(mktemp -d)
+          mv "$zip" "$tmp/csomag.zip"
+          unzip -q "$tmp/csomag.zip" -d "$tmp/ki" -x '*/.github/*'
+          f=$(find "$tmp/ki" -maxdepth 2 -name hacs.json | head -n 1)
+          [ -n "$f" ] || { echo "Rossz ZIP"; exit 1; }
+          cp -a "$(dirname "$f")/." .
+          v=$(sed -n 's/.*"version": "\(.*\)".*/\1/p' custom_components/*/manifest.json)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -qm "$v"
+          git push
+          gh release view "v$v" >/dev/null 2>&1 || gh release create "v$v" --target "$(git rev-parse HEAD)" --title "$v" --generate-notes
+
+  ellenorzes:
+    needs: csomag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: home-assistant/actions/hassfest@master
+      - uses: hacs/action@main
+        with:
+          category: integration
