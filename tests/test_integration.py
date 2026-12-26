@@ -45,6 +45,10 @@ async def test_flow_creates_the_single_entry(hass, feed) -> None:
     result = await _start_flow(hass)
     assert result["type"] is FlowResultType.FORM
     result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"language": "hu"}
+    )
+    assert result["step_id"] == "source_hu"
+    result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {"source": "hungaromet"}
     )
     await hass.async_block_till_done()
@@ -58,12 +62,15 @@ async def test_flow_creates_the_single_entry(hass, feed) -> None:
 
 async def test_flow_recovers_from_outage(hass, feed) -> None:
     result = await _start_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"language": "en"}
+    )
     feed.clear_requests()
     feed.get(URL, status=503)
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {"source": "hungaromet"}
     )
-    assert result["errors"] == {"base": "cannot_connect"}
+    assert result["errors"] == {"base": "cannot_connect_en"}
 
 
 async def test_sensors_and_only_one_url(hass, feed) -> None:
@@ -110,6 +117,16 @@ async def test_card_is_served(hass, feed, hass_client_no_auth) -> None:
     assert "magyar-levegominoseg-card" in await response.text()
 
 
+async def _options(hass, entry, language="hu"):
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    assert flow["step_id"] == "init"
+    flow = await hass.config_entries.options.async_configure(
+        flow["flow_id"], {"language": language}
+    )
+    assert flow["step_id"] == f"source_{language}"
+    return flow
+
+
 def _keys(hass, entry) -> set[str]:
     entries = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
     return {e.unique_id.removeprefix("88_") for e in entries} - {"index", "measured_at"}
@@ -136,7 +153,7 @@ async def test_switch_source_and_back(hass, meteo) -> None:
     assert _index(hass).attributes["source"] == "hungaromet"
     entity_id = _index(hass).entity_id
 
-    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = await _options(hass, entry)
     result = await hass.config_entries.options.async_configure(
         flow["flow_id"], {"source": "open_meteo"}
     )
@@ -149,7 +166,7 @@ async def test_switch_source_and_back(hass, meteo) -> None:
     assert "magyar index" in index.attributes["attribution"]
     assert _keys(hass, entry) == {"pm2_5", "pm10", "no2", "o3", "so2", "co"}
 
-    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = await _options(hass, entry)
     await hass.config_entries.options.async_configure(
         flow["flow_id"], {"source": "hungaromet"}
     )
@@ -161,11 +178,11 @@ async def test_switch_source_and_back(hass, meteo) -> None:
 async def test_unreachable_source_keeps_the_old_one(hass, feed) -> None:
     entry = await _setup(hass)
     feed.get(METEO_URL, status=500)
-    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = await _options(hass, entry)
     result = await hass.config_entries.options.async_configure(
         flow["flow_id"], {"source": "open_meteo"}
     )
-    assert result["errors"] == {"base": "cannot_connect"}
+    assert result["errors"] == {"base": "cannot_connect_hu"}
     assert _index(hass).attributes["source"] == "hungaromet"
 
 
@@ -179,19 +196,19 @@ async def test_own_sensors(hass, feed) -> None:
     hass.states.async_set("sensor.co", "5", {"unit_of_measurement": "mg/m³"})
     hass.states.async_set("sensor.ppb", "12", {"unit_of_measurement": "ppb"})
 
-    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    flow = await _options(hass, entry)
     configure = hass.config_entries.options.async_configure
     result = await configure(flow["flow_id"], {"source": "entities"})
-    assert result["step_id"] == "entities"
+    assert result["step_id"] == "entities_hu"
     result = await configure(flow["flow_id"], {})
-    assert result["errors"] == {"base": "no_entities"}
+    assert result["errors"] == {"base": "no_entities_hu"}
     result = await configure(
         flow["flow_id"], {"no2": own_id, "o3": "sensor.ppb", "so2": "sensor.nincs"}
     )
     assert result["errors"] == {
-        "no2": "own_entity",
-        "o3": "wrong_unit",
-        "so2": "entity_not_found",
+        "no2": "own_entity_hu",
+        "o3": "wrong_unit_hu",
+        "so2": "entity_not_found_hu",
     }
     result = await configure(
         flow["flow_id"], {"no2": "sensor.no2", "co": "sensor.co"}
@@ -256,3 +273,41 @@ async def test_own_sensors_use_recorded_hours(recorder_mock, hass, feed) -> None
     assert reading["value"] == 8
     assert reading["level"] == 5
     assert reading["history"] == "0" * 58 + "5" * 14
+
+
+async def test_hungarian_by_default_on_english_home_assistant(hass, feed) -> None:
+    assert hass.config.language == "en"
+    entry = await _setup(hass)
+    index = _index(hass)
+    assert index.name == "Budapest Teleki tér Levegőminőségi index"
+    assert index.entity_id == "sensor.budapest_teleki_ter_levegominosegi_index"
+    assert index.attributes["attribution"].startswith("Adatforrás")
+    registry = er.async_get(hass)
+    assert registry.async_get(index.entity_id).translation_key == "index_hu"
+
+    flow = await _options(hass, entry, "en")
+    await hass.config_entries.options.async_configure(
+        flow["flow_id"], {"source": "hungaromet"}
+    )
+    await hass.async_block_till_done()
+    assert _index(hass).entity_id == index.entity_id
+    assert _index(hass).name == "Budapest Teleki tér Air quality index"
+    assert registry.async_get(index.entity_id).translation_key == "index_en"
+
+
+def test_both_files_hold_both_languages() -> None:
+    import json
+    from pathlib import Path
+
+    folder = Path("custom_components/hu_levegominoseg/translations")
+    hu, en = (json.loads((folder / f"{x}.json").read_text("utf-8")) for x in ("hu", "en"))
+    for part in ("options", "selector", "entity", "exceptions"):
+        assert hu[part] == en[part]
+    for part in ("step", "error", "create_entry"):
+        assert hu["config"][part] == en["config"][part]
+    names = en["entity"]["sensor"]
+    assert names["index_hu"]["state"]["extremely_poor"] == "Rendkívül szennyezett"
+    assert names["index_en"]["state"]["extremely_poor"] == "Extremely poor"
+    assert {k[:-3] for k in names if k.endswith("_hu")} == {
+        k[:-3] for k in names if k.endswith("_en")
+    }

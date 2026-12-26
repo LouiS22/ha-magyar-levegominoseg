@@ -24,7 +24,7 @@ from .const import (
     STATION_ID,
     STATION_NAME,
 )
-from .coordinator import AirQualityConfigEntry, AirQualityCoordinator
+from .coordinator import AirQualityConfigEntry, AirQualityCoordinator, language_of
 
 PLATFORMS = [Platform.SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -62,7 +62,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AirQualityConfigEntry) -
     if entry.unique_id != str(STATION_ID):
         raise ConfigEntryError(
             translation_domain=DOMAIN,
-            translation_key="other_station",
+            translation_key=f"other_station_{language_of(entry.options)}",
             translation_placeholders={"station": STATION_NAME},
         )
     coordinator = AirQualityCoordinator(hass, entry)

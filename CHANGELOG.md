@@ -2,6 +2,22 @@
 
 A 2.2.0 előtti változatok nem jelentek meg a GitHubon, itt csak a teljesség kedvéért szerepelnek.
 
+## 2.3.0 (2026-12-26)
+
+Választható a magyar és az angol nyelv.
+
+### Újdonságok
+
+- A nyelv az integráció beállításaiban választható. Alapból magyar, akkor is, ha a Home Assistant angolra van állítva.
+- A választott nyelv érvényes a kártyára, a szenzorok nevére, a fokozatokra és a beállító ablakokra is.
+- A kártyán külön is megadható a nyelv, így egy műszerfalon magyar és angol kártya is lehet.
+
+### Frissítés
+
+- Frissítés után indítsd újra a Home Assistantot, majd töltsd újra az oldalt.
+- Ha eddig angolul jelent meg, magyarra vált. Az angolt az integráció fogaskerék ikonjával állíthatod vissza.
+- A szenzorok azonosítói nem változnak, az automatizálásaidat nem kell módosítani.
+
 ## 2.2.1 (2026-12-26)
 
 Könnyebb megtalálni a kártyát a telepítés után.

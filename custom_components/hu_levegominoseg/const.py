@@ -21,18 +21,50 @@ SOURCE_OPEN_METEO: Final = "open_meteo"
 SOURCE_ENTITIES: Final = "entities"
 SOURCES: Final = (SOURCE_HUNGAROMET, SOURCE_OPEN_METEO, SOURCE_ENTITIES)
 
-ATTRIBUTIONS: Final[dict[str, str]] = {
-    SOURCE_HUNGAROMET: (
-        "Adatforrás: HungaroMet, Országos Légszennyezettségi Mérőhálózat "
-        "(nem validált, tájékoztató jellegű adatok)"
-    ),
-    SOURCE_OPEN_METEO: (
-        "Adatforrás: Open-Meteo.com, CAMS ENSEMBLE modell (számított értékek); "
-        "fokozatok a magyar index szerint"
-    ),
-    SOURCE_ENTITIES: (
-        "Adatforrás: saját szenzorok; fokozatok a magyar index szerint"
-    ),
+CONF_LANGUAGE: Final = "language"
+# A megjelenés nyelve nem a Home Assistant nyelvét követi, hanem ezt.
+LANGUAGES: Final[dict[str, str]] = {"hu": "Magyar", "en": "English"}
+DEFAULT_LANGUAGE: Final = "hu"
+
+ATTRIBUTIONS: Final[dict[str, dict[str, str]]] = {
+    "hu": {
+        SOURCE_HUNGAROMET: (
+            "Adatforrás: HungaroMet, Országos Légszennyezettségi Mérőhálózat "
+            "(nem validált, tájékoztató jellegű adatok)"
+        ),
+        SOURCE_OPEN_METEO: (
+            "Adatforrás: Open-Meteo.com, CAMS ENSEMBLE modell (számított értékek); "
+            "fokozatok a magyar index szerint"
+        ),
+        SOURCE_ENTITIES: (
+            "Adatforrás: saját szenzorok; fokozatok a magyar index szerint"
+        ),
+    },
+    "en": {
+        SOURCE_HUNGAROMET: (
+            "Data: HungaroMet, Hungarian Air Quality Network "
+            "(unvalidated, for information only)"
+        ),
+        SOURCE_OPEN_METEO: (
+            "Data: Open-Meteo.com, CAMS ENSEMBLE model (calculated values); "
+            "rated on the Hungarian index"
+        ),
+        SOURCE_ENTITIES: "Data: my own sensors; rated on the Hungarian index",
+    },
+}
+
+# forrás: (eszköz neve, gyártó, típus)
+DEVICES: Final[dict[str, dict[str, tuple[str, str | None, str]]]] = {
+    "hu": {
+        SOURCE_HUNGAROMET: (STATION_NAME, "HungaroMet", "Automata mérőállomás"),
+        SOURCE_OPEN_METEO: (STATION_NAME, "Open-Meteo", "CAMS levegőminőségi modell"),
+        SOURCE_ENTITIES: ("Saját szenzorok", None, "Home Assistant szenzorok"),
+    },
+    "en": {
+        SOURCE_HUNGAROMET: (STATION_NAME, "HungaroMet", "Automatic station"),
+        SOURCE_OPEN_METEO: (STATION_NAME, "Open-Meteo", "CAMS air quality model"),
+        SOURCE_ENTITIES: ("My own sensors", None, "Home Assistant sensors"),
+    },
 }
 
 # A két szolgáltatás óránként közöl új adatot, ennél sűrűbben kár kérdezni.

@@ -23,7 +23,9 @@ from . import entity_source, open_meteo
 from .api import AirQualityClient, AirQualityError, StationData, StationNotFoundError
 from .const import (
     CONF_ENTITIES,
+    CONF_LANGUAGE,
     CONF_SOURCE,
+    DEFAULT_LANGUAGE,
     DOMAIN,
     SOURCE_ENTITIES,
     SOURCE_HUNGAROMET,
@@ -40,6 +42,11 @@ type AirQualityConfigEntry = ConfigEntry[AirQualityCoordinator]
 def source_of(options: Mapping[str, Any]) -> str:
     """Return the chosen source; entries made before 2.2 have none."""
     return options.get(CONF_SOURCE, SOURCE_HUNGAROMET)
+
+
+def language_of(options: Mapping[str, Any]) -> str:
+    """Return the chosen language; entries made before 2.3 have none."""
+    return options.get(CONF_LANGUAGE, DEFAULT_LANGUAGE)
 
 
 async def async_fetch(hass: HomeAssistant, options: Mapping[str, Any]) -> StationData:
@@ -61,6 +68,7 @@ class AirQualityCoordinator(DataUpdateCoordinator[StationData]):
     def __init__(self, hass: HomeAssistant, entry: AirQualityConfigEntry) -> None:
         """Initialise the coordinator."""
         self.source = source_of(entry.options)
+        self.language = language_of(entry.options)
         super().__init__(
             hass,
             _LOGGER,
@@ -92,11 +100,12 @@ class AirQualityCoordinator(DataUpdateCoordinator[StationData]):
             return await async_fetch(self.hass, self.config_entry.options)
         except StationNotFoundError as err:
             raise UpdateFailed(
-                translation_domain=DOMAIN, translation_key="station_not_found"
+                translation_domain=DOMAIN,
+                translation_key=f"station_not_found_{self.language}",
             ) from err
         except AirQualityError as err:
             raise UpdateFailed(
                 translation_domain=DOMAIN,
-                translation_key="cannot_connect",
+                translation_key=f"cannot_connect_{self.language}",
                 translation_placeholders={"error": str(err)},
             ) from err

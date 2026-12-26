@@ -39,11 +39,11 @@
       and: " és ",
       names: { pm2_5: "PM2,5 szálló por", pm10: "PM10 szálló por", no2: "Nitrogén-dioxid", o3: "Ózon", so2: "Kén-dioxid", co: "Szén-monoxid", benzol: "Benzol" },
       form: {
-        name: "Cím", show_history: "72 órás idősor",
+        name: "Cím", language: "Nyelv / Language", show_history: "72 órás idősor",
         show_pollutants: "Szennyezők listája", animation: "Mozgás", design: "Megjelenés", pollutants: "Megjelenített szennyezők",
       },
       help: {
-        design: "Üresen hagyva a Városkép látszik.", name: "Üresen hagyva az állomás neve látszik.",
+        design: "Üresen hagyva a Városkép látszik.", name: "Üresen hagyva az állomás neve látszik.", language: "Üresen hagyva az integrációban választott nyelv.",
         pollutants: "Üresen hagyva minden szennyező látszik.",
       },
       cardName: "Teleki téri levegőminőség",
@@ -74,18 +74,23 @@
       and: " and ",
       names: { pm2_5: "PM2.5", pm10: "PM10", no2: "Nitrogen dioxide", o3: "Ozone", so2: "Sulphur dioxide", co: "Carbon monoxide", benzol: "Benzene" },
       form: {
-        name: "Title", show_history: "72-hour history",
+        name: "Title", language: "Nyelv / Language", show_history: "72-hour history",
         show_pollutants: "Pollutant list", animation: "Motion", design: "Design", pollutants: "Pollutants to show",
       },
       help: {
-        design: "Leave empty to use Cityscape.", name: "Leave empty to use the station name.",
+        design: "Leave empty to use Cityscape.", name: "Leave empty to use the station name.", language: "Leave empty to use the language chosen in the integration.",
         pollutants: "Leave empty to show every pollutant.",
       },
       cardName: "Teleki tér air quality",
       cardDesc: "Air quality at Teleki tér on the Hungarian index, with a 72-hour history.",
     },
   };
-  const pickLang = (language) => (!language || language.startsWith("hu") ? "hu" : "en");
+  /** A kártya saját beállítása, aztán az integrációé, végül a magyar. A HA nyelve nem számít. */
+  const pickLang = (config, hass, id) =>
+    // Az integráció nyelvét az entitás fordítási kulcsa árulja el, akkor is, ha épp nem elérhető.
+    [config?.language, hass?.entities?.[id]?.translation_key?.split("_").at(-1)].find((l) => TEXT[l]) ?? "hu";
+  // A szerkesztő űrlapja nem kapja meg a kártya beállításait, ezért megjegyezzük.
+  let formLanguage = null;
   const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const formula = (key, lang) => ({
@@ -350,8 +355,10 @@
 
     static getConfigForm() {
       const hass = document.querySelector("home-assistant")?.hass;
-      const t = TEXT[pickLang(hass?.language)];
-      const measured = hass?.states[findIndex(hass)]?.attributes.pollutants ?? {};
+      const id = hass ? findIndex(hass) : undefined;
+      const words = () => TEXT[pickLang({ language: formLanguage }, hass, id)];
+      const t = words();
+      const measured = hass?.states[id]?.attributes.pollutants ?? {};
       const choices = ORDER.filter((k) => measured[k]);
       return {
         schema: [
@@ -360,6 +367,10 @@
             selector: { select: { mode: "dropdown", options: DESIGNS.map((d) => ({ value: d, label: t.designs[d] })) } },
           },
           { name: "name", selector: { text: {} } },
+          {
+            name: "language",
+            selector: { select: { mode: "dropdown", options: [{ value: "hu", label: "Magyar" }, { value: "en", label: "English" }] } },
+          },
           {
             name: "", type: "grid", schema: [
               { name: "show_pollutants", default: true, selector: { boolean: {} } },
@@ -373,13 +384,17 @@
             },
           },
         ],
-        computeLabel: (field) => t.form[field.name],
-        computeHelper: (field) => t.help[field.name],
+        computeLabel: (field) => words().form[field.name],
+        computeHelper: (field) => words().help[field.name],
       };
     }
 
     setConfig(config) {
       if (!config || typeof config !== "object") throw new Error("Érvénytelen beállítás");
+      if (config.language && !TEXT[config.language]) {
+        throw new Error(`Ismeretlen nyelv / Unknown language: ${config.language}. hu, en`);
+      }
+      formLanguage = config.language ?? null;
       if (config.design && !DESIGNS.includes(config.design)) {
         throw new Error(`Ismeretlen megjelenés: ${config.design}. Lehetséges: ${DESIGNS.join(", ")}`);
       }
@@ -407,7 +422,7 @@
       if (!this._config) return;
       this._entity = findIndex(hass);
       const state = hass.states[this._entity];
-      const key = [this._entity, state?.state, state?.last_updated, hass.language, hass.themes?.darkMode, this._staleNow(state)].join("|");
+      const key = [this._entity, state?.state, state?.last_updated, pickLang(this._config, hass, this._entity), hass.themes?.darkMode, this._staleNow(state)].join("|");
       if (key !== this._key) {
         this._key = key;
         this.toggleAttribute("dark", Boolean(hass.themes?.darkMode));
@@ -425,7 +440,7 @@
     }
 
     _render() {
-      const lang = pickLang(this._hass.language);
+      const lang = pickLang(this._config, this._hass, this._entity);
       const t = (this._t = TEXT[lang]);
       this._lang = lang;
       const id = this._entity;
@@ -599,7 +614,7 @@
     _sibling(key) {
       const entities = this._hass.entities ?? {};
       const device = entities[this._entity]?.device_id;
-      const hit = device && Object.values(entities).find((e) => e.device_id === device && e.translation_key === key);
+      const hit = device && Object.values(entities).find((e) => e.device_id === device && (e.translation_key ?? "").replace(/_(hu|en)$/, "") === key);
       return hit ? hit.entity_id : this._entity;
     }
 
@@ -655,7 +670,7 @@
 
   function isIndex(hass, id) {
     const entry = hass.entities?.[id];
-    return entry?.platform === DOMAIN && entry.translation_key === "index";
+    return entry?.platform === DOMAIN && /^index(_|$)/.test(entry.translation_key ?? "");
   }
 
   /** Egyetlen állomás van, ezért a kártya maga találja meg az entitást. */
@@ -665,7 +680,7 @@
   }
 
   if (!customElements.get(TYPE)) customElements.define(TYPE, MagyarLevegominosegCard);
-  const t = TEXT[pickLang(navigator.language)];
+  const t = TEXT.hu;
   window.customCards = window.customCards || [];
   if (!window.customCards.some((c) => c.type === TYPE)) {
     window.customCards.push({

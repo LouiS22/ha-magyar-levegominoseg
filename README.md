@@ -26,7 +26,7 @@ Home Assistant 2026.2 vagy újabb kell hozzá.
 ### ZIP-ből, a telepítővel
 
 1. Töltsd le a legfrissebb kiadás forráskódját (**Source code, zip**), és csomagold ki a Home Assistant konfigurációs mappájába.
-2. A Terminal kiegészítőben futtasd a kicsomagolt mappából a telepítőt, például: `sh /config/ha-magyar-levegominoseg-2.2.1/install.sh`
+2. A Terminal kiegészítőben futtasd a kicsomagolt mappából a telepítőt, például: `sh /config/ha-magyar-levegominoseg-2.3.0/install.sh`
 3. Indítsd újra a Home Assistantot.
 
 ### Kézzel
@@ -35,11 +35,15 @@ Másold a `custom_components/hu_levegominoseg` mappát a konfigurációs mappád
 
 ## Beállítás
 
-1. **Beállítások > Eszközök és szolgáltatások > Integráció hozzáadása > Teleki téri levegőminőség**. Válaszd ki az adatforrást.
+1. **Beállítások > Eszközök és szolgáltatások > Integráció hozzáadása > Teleki téri levegőminőség**. Válaszd ki a nyelvet, majd az adatforrást.
 2. **Frissítsd az oldalt**: számítógépen Ctrl+F5, telefonon zárd be teljesen, majd nyisd meg újra az alkalmazást.
 3. A műszerfalon: **Kártya hozzáadása > Kártya szerint**, és keress rá a **Teleki téri levegőminőség** névre. A kártya magától megtalálja az adatokat, erőforrást nem kell felvenni.
 
 **Nem látod a kártyát a választóban?** Letöltés és újraindítás után az integrációt is hozzá kell adni (1. pont), a kártya csak ezután töltődik be. Ha ez megvan, frissítsd az oldalt. A választó az **Entitás szerint** füllel nyílik meg, a kártya a **Kártya szerint** fülön van.
+
+### Nyelv
+
+A kártya, a szenzorok és a beállító ablakok alapból magyarul jelennek meg, akkor is, ha a Home Assistant angol nyelvű. Az angolt az integráció fogaskerék ikonjával választhatod. A kártyán a **Nyelv / Language** mezővel ettől eltérő nyelv is megadható.
 
 ### Adatforrás
 
@@ -75,6 +79,7 @@ YAML-ban, a `type` kivételével minden elhagyható:
 type: custom:magyar-levegominoseg-card
 design: varoskep        # vagy: reszecskek
 name: Otthon
+language: hu             # vagy: en
 show_pollutants: true
 show_history: true
 animation: true
@@ -124,3 +129,7 @@ Töröld az integrációt az Eszközök és szolgáltatások oldalon, majd HACS-
 ---
 
 Nem hivatalos projekt, nem áll kapcsolatban a HungaroMettel. Az ikon körvonala: Natural Earth. Licenc: MIT.
+
+---
+
+**English:** hourly air quality at Teleki tér, Budapest, rated on the six levels of the Hungarian index, with a dashboard card. Install it from HACS as a custom repository (type: Integration), restart Home Assistant, add the **Teleki téri levegőminőség** integration and choose **English** in the first step. Reload the page, then add the card from the **By card** tab.

@@ -18,14 +18,11 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
     ATTRIBUTIONS,
+    DEVICES,
     DOMAIN,
     LEVELS,
     POLLUTANTS,
-    SOURCE_ENTITIES,
-    SOURCE_HUNGAROMET,
-    SOURCE_OPEN_METEO,
     STATION_ID,
-    STATION_NAME,
 )
 from .coordinator import AirQualityConfigEntry, AirQualityCoordinator
 
@@ -51,24 +48,14 @@ _DEVICE_CLASSES: dict[str, SensorDeviceClass] = {
 
 INDEX = SensorEntityDescription(
     key="index",
-    translation_key="index",
     device_class=SensorDeviceClass.ENUM,
     options=list(LEVELS),
 )
 MEASURED_AT = SensorEntityDescription(
     key="measured_at",
-    translation_key="measured_at",
     device_class=SensorDeviceClass.TIMESTAMP,
     entity_category=EntityCategory.DIAGNOSTIC,
 )
-
-
-# forrás: (eszköz neve, gyártó, típus)
-_DEVICES: dict[str, tuple[str, str | None, str]] = {
-    SOURCE_HUNGAROMET: (STATION_NAME, "HungaroMet", "Automata mérőállomás"),
-    SOURCE_OPEN_METEO: (STATION_NAME, "Open-Meteo", "CAMS levegőminőségi modell"),
-    SOURCE_ENTITIES: ("Saját szenzorok", None, "Home Assistant szenzorok"),
-}
 
 
 def _level_name(level: int | None) -> str | None:
@@ -109,8 +96,11 @@ class AirQualityEntity(CoordinatorEntity[AirQualityCoordinator], SensorEntity):
         super().__init__(coordinator)
         self.entity_description = description
         self._attr_unique_id = f"{STATION_ID}_{description.key}"
-        self._attr_attribution = ATTRIBUTIONS[coordinator.source]
-        name, manufacturer, model = _DEVICES[coordinator.source]
+        # Nyelvenként külön kulcs: így a név és a fokozat a választott nyelven
+        # jelenik meg, akármilyen nyelvű a Home Assistant.
+        self._attr_translation_key = f"{description.key}_{coordinator.language}"
+        self._attr_attribution = ATTRIBUTIONS[coordinator.language][coordinator.source]
+        name, manufacturer, model = DEVICES[coordinator.language][coordinator.source]
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, str(STATION_ID))},
             name=name,
@@ -172,7 +162,6 @@ class PollutantSensor(AirQualityEntity):
             coordinator,
             SensorEntityDescription(
                 key=key,
-                translation_key=key,
                 device_class=_DEVICE_CLASSES.get(key),
                 native_unit_of_measurement=MICROGRAMS_PER_CUBIC_METER,
                 state_class=SensorStateClass.MEASUREMENT,
