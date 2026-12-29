@@ -6,6 +6,9 @@
         "description": "A kártya, a szenzorok és a beállítások nyelve. Nem függ a Home Assistant nyelvétől.\n\nThe language of the card, the sensors and the settings. It does not depend on the language of Home Assistant.",
         "data": {
           "language": "Nyelv / Language"
+        },
+        "data_description": {
+          "language": "Később a fogaskerék ikonnal átállítható. / You can change it later with the gear icon."
         }
       },
       "source_hu": {
@@ -13,6 +16,9 @@
         "description": "A fokozatokat mindhárom forrásnál a magyar levegőminőségi index hat fokozata adja. A nyelvet és a forrást később is átállíthatod.",
         "data": {
           "source": "Adatforrás"
+        },
+        "data_description": {
+          "source": "Az első két forráshoz internet kell. A saját szenzorok adatai a Home Assistantból jönnek."
         }
       },
       "entities_hu": {
@@ -26,6 +32,15 @@
           "so2": "Kén-dioxid",
           "co": "Szén-monoxid",
           "benzol": "Benzol"
+        },
+        "data_description": {
+          "pm2_5": "A fokozat a 24 órás átlagból készül. Üresen hagyható.",
+          "pm10": "A fokozat a 24 órás átlagból készül. Üresen hagyható.",
+          "no2": "A fokozat az órás értékből készül. Üresen hagyható.",
+          "o3": "A fokozat az órás értékből készül. Üresen hagyható.",
+          "so2": "A fokozat az órás értékből készül. Üresen hagyható.",
+          "co": "A fokozat az órás értékből készül. Üresen hagyható.",
+          "benzol": "A fokozat a 24 órás átlagból készül. Üresen hagyható."
         }
       },
       "source_en": {
@@ -33,6 +48,9 @@
         "description": "All three sources are rated on the six levels of the Hungarian air quality index. You can change the language and the source later.",
         "data": {
           "source": "Data source"
+        },
+        "data_description": {
+          "source": "The first two sources need internet access. Your own sensors are read from Home Assistant."
         }
       },
       "entities_en": {
@@ -46,6 +64,15 @@
           "so2": "Sulphur dioxide",
           "co": "Carbon monoxide",
           "benzol": "Benzene"
+        },
+        "data_description": {
+          "pm2_5": "Rated on the 24-hour mean. Can be left empty.",
+          "pm10": "Rated on the 24-hour mean. Can be left empty.",
+          "no2": "Rated on the hourly value. Can be left empty.",
+          "o3": "Rated on the hourly value. Can be left empty.",
+          "so2": "Rated on the hourly value. Can be left empty.",
+          "co": "Rated on the hourly value. Can be left empty.",
+          "benzol": "Rated on the 24-hour mean. Can be left empty."
         }
       }
     },
@@ -76,6 +103,9 @@
         "description": "A kártya, a szenzorok és a beállítások nyelve. Nem függ a Home Assistant nyelvétől.\n\nThe language of the card, the sensors and the settings. It does not depend on the language of Home Assistant.",
         "data": {
           "language": "Nyelv / Language"
+        },
+        "data_description": {
+          "language": "Később a fogaskerék ikonnal átállítható. / You can change it later with the gear icon."
         }
       },
       "source_hu": {
@@ -83,6 +113,9 @@
         "description": "A fokozatokat mindhárom forrásnál a magyar levegőminőségi index hat fokozata adja. A nyelvet és a forrást később is átállíthatod.",
         "data": {
           "source": "Adatforrás"
+        },
+        "data_description": {
+          "source": "Az első két forráshoz internet kell. A saját szenzorok adatai a Home Assistantból jönnek."
         }
       },
       "entities_hu": {
@@ -96,6 +129,15 @@
           "so2": "Kén-dioxid",
           "co": "Szén-monoxid",
           "benzol": "Benzol"
+        },
+        "data_description": {
+          "pm2_5": "A fokozat a 24 órás átlagból készül. Üresen hagyható.",
+          "pm10": "A fokozat a 24 órás átlagból készül. Üresen hagyható.",
+          "no2": "A fokozat az órás értékből készül. Üresen hagyható.",
+          "o3": "A fokozat az órás értékből készül. Üresen hagyható.",
+          "so2": "A fokozat az órás értékből készül. Üresen hagyható.",
+          "co": "A fokozat az órás értékből készül. Üresen hagyható.",
+          "benzol": "A fokozat a 24 órás átlagból készül. Üresen hagyható."
         }
       },
       "source_en": {
@@ -103,6 +145,9 @@
         "description": "All three sources are rated on the six levels of the Hungarian air quality index. You can change the language and the source later.",
         "data": {
           "source": "Data source"
+        },
+        "data_description": {
+          "source": "The first two sources need internet access. Your own sensors are read from Home Assistant."
         }
       },
       "entities_en": {
@@ -116,6 +161,15 @@
           "so2": "Sulphur dioxide",
           "co": "Carbon monoxide",
           "benzol": "Benzene"
+        },
+        "data_description": {
+          "pm2_5": "Rated on the 24-hour mean. Can be left empty.",
+          "pm10": "Rated on the 24-hour mean. Can be left empty.",
+          "no2": "Rated on the hourly value. Can be left empty.",
+          "o3": "Rated on the hourly value. Can be left empty.",
+          "so2": "Rated on the hourly value. Can be left empty.",
+          "co": "Rated on the hourly value. Can be left empty.",
+          "benzol": "Rated on the 24-hour mean. Can be left empty."
         }
       }
     },

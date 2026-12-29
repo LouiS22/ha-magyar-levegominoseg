@@ -1,5 +1,8 @@
 """End-to-end tests inside Home Assistant."""
 
+import json
+from pathlib import Path
+
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -10,6 +13,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 
+import custom_components.hu_levegominoseg as integration
 from custom_components.hu_levegominoseg.const import (
     API_URL,
     CARD_URL,
@@ -18,6 +22,9 @@ from custom_components.hu_levegominoseg.const import (
     STATION_NAME,
 )
 
+from custom_components.hu_levegominoseg.diagnostics import (
+    async_get_config_entry_diagnostics,
+)
 from custom_components.hu_levegominoseg.open_meteo import API_URL as METEO_URL
 
 from .conftest import load
@@ -311,3 +318,72 @@ def test_both_files_hold_both_languages() -> None:
     assert {k[:-3] for k in names if k.endswith("_hu")} == {
         k[:-3] for k in names if k.endswith("_en")
     }
+
+
+async def test_setup_with_own_sensors_in_english(hass, feed) -> None:
+    hass.states.async_set("sensor.no2", "95", UNIT)
+    flow = await _start_flow(hass)
+    configure = hass.config_entries.flow.async_configure
+    result = await configure(flow["flow_id"], {"language": "en"})
+    assert result["step_id"] == "source_en"
+    result = await configure(flow["flow_id"], {"source": "entities"})
+    assert result["step_id"] == "entities_en"
+    result = await configure(flow["flow_id"], {})
+    assert result["errors"] == {"base": "no_entities_en"}
+    result = await configure(flow["flow_id"], {"no2": "sensor.no2"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"] == {
+        "language": "en",
+        "source": "entities",
+        "entities": {"no2": "sensor.no2"},
+    }
+    await hass.async_block_till_done()
+    assert _index(hass).state == "moderate"
+
+
+async def test_chosen_sensors_survive_a_source_change(hass, meteo) -> None:
+    chosen = {"no2": "sensor.no2"}
+    entry = await _setup(hass, options={"source": "entities", "entities": chosen})
+    flow = await _options(hass, entry)
+    await hass.config_entries.options.async_configure(
+        flow["flow_id"], {"source": "open_meteo"}
+    )
+    await hass.async_block_till_done()
+    assert entry.options["source"] == "open_meteo"
+    assert entry.options["entities"] == chosen
+
+
+async def test_unusable_own_sensors(hass, feed) -> None:
+    hass.states.async_set("sensor.no2", "nem szám", UNIT)
+    hass.states.async_set("sensor.o3", "12", {"unit_of_measurement": "ppb"})
+    await _setup(
+        hass,
+        options={
+            "source": "entities",
+            "entities": {"no2": "sensor.no2", "o3": "sensor.o3"},
+        },
+    )
+    assert _index(hass).state == "unknown"
+
+
+async def test_station_gone_retries(hass, aioclient_mock) -> None:
+    aioclient_mock.get(URL, json={"data": []})
+    entry = await _setup(hass)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_diagnostics(hass, feed) -> None:
+    entry = await _setup(hass)
+    result = await async_get_config_entry_diagnostics(hass, entry)
+    assert result["source"] == "hungaromet"
+    assert result["last_update_success"] is True
+    assert result["data"]["station_id"] == STATION_ID
+
+
+def test_every_field_is_explained() -> None:
+    folder = Path(integration.__file__).parent / "translations"
+    for name in ("hu", "en"):
+        texts = json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+        for flow in ("config", "options"):
+            for step in texts[flow]["step"].values():
+                assert step["data"].keys() == step["data_description"].keys()
