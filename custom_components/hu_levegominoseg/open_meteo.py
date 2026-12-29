@@ -37,8 +37,9 @@ PARAMS = {
 def parse(payload: Any, now: datetime | None = None) -> StationData:
     """Turn the response into the common format, on the Hungarian index."""
     hourly = payload.get("hourly") if isinstance(payload, dict) else None
-    times = hourly.get("time") if isinstance(hourly, dict) else None
-    if not isinstance(times, list):
+    if not isinstance(hourly, dict) or not isinstance(
+        times := hourly.get("time"), list
+    ):
         raise AirQualityError("Unexpected Open-Meteo format")
     limit = (now or datetime.now(timezone.utc)).timestamp()
     # A válaszban a mai nap hátralévő órái is benne vannak, az előrejelzés.

@@ -776,6 +776,7 @@
   if (!window.customCards.some((c) => c.type === TYPE)) {
     window.customCards.push({
       type: TYPE, name: t.cardName, description: t.cardDesc, preview: true,
+      documentationURL: "https://github.com/LouiS22/ha-magyar-levegominoseg",
       // Bármelyik szenzorunkat választja valaki, ezt a kártyát ajánljuk.
       getEntitySuggestion: (hass, id) => (hass.entities?.[id]?.platform === DOMAIN
         ? ["varoskep", "kompakt"].map((design) => ({ label: t.designs[design], config: { type: `custom:${TYPE}`, design } })) : null),

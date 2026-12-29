@@ -41,12 +41,12 @@ type AirQualityConfigEntry = ConfigEntry[AirQualityCoordinator]
 
 def source_of(options: Mapping[str, Any]) -> str:
     """Return the chosen source; entries made before 2.2 have none."""
-    return options.get(CONF_SOURCE, SOURCE_HUNGAROMET)
+    return str(options.get(CONF_SOURCE, SOURCE_HUNGAROMET))
 
 
 def language_of(options: Mapping[str, Any]) -> str:
     """Return the chosen language; entries made before 2.3 have none."""
-    return options.get(CONF_LANGUAGE, DEFAULT_LANGUAGE)
+    return str(options.get(CONF_LANGUAGE, DEFAULT_LANGUAGE))
 
 
 async def async_fetch(hass: HomeAssistant, options: Mapping[str, Any]) -> StationData:

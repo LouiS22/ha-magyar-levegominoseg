@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 import logging
+import math
 import re
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -83,12 +84,11 @@ def color_to_level(color: Any) -> int | None:
 
     # Ha a szolgáltató egy árnyalaton finomít, a legközelebbi szín a helyes.
     def distance(other: str) -> float:
-        return (
+        return math.sqrt(
             sum(
                 (int(color[i : i + 2], 16) - int(other[i : i + 2], 16)) ** 2
                 for i in (1, 3, 5)
             )
-            ** 0.5
         )
 
     nearest = min((*LEVEL_COLORS, NO_DATA_COLOR), key=distance)
