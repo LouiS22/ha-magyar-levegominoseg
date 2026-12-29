@@ -2,6 +2,15 @@
 
 A 2.2.0 előtti változatok nem jelentek meg a GitHubon, itt csak a teljesség kedvéért szerepelnek.
 
+## 2.4.1 (2026-12-28)
+
+- Az integráció besorolást kapott (időjárás és riasztások, levegőminőség és pollen), a Home Assistant és a HACS új ajánlása szerint.
+- A beállító ablakokban minden mező rövid magyarázatot kapott.
+- A kártya szerkesztőjéből megnyitható a leírás.
+- A leírásba bekerültek a Kompakt kártya képei.
+
+A kártya és a szenzorok működése nem változott.
+
 ## 2.4.0 (2026-12-26)
 
 ### Újdonságok
