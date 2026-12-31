@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from hashlib import sha256
 from pathlib import Path
 
 from homeassistant.components.frontend import add_extra_js_url
@@ -11,7 +12,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.helpers.typing import ConfigType
-from homeassistant.loader import async_get_integration
 
 from .const import (
     CARD_FILENAME,
@@ -36,9 +36,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await hass.http.async_register_static_paths(
         [StaticPathConfig(CARD_URL, str(card), True)]
     )
-    # A verziószám miatt frissítés után a böngésző az új kártyát tölti be.
-    integration = await async_get_integration(hass, DOMAIN)
-    add_extra_js_url(hass, f"{CARD_URL}?v={integration.version}")
+    # A tartalomból képzett azonosító miatt a böngésző mindig a friss kártyát tölti be.
+    content = await hass.async_add_executor_job(card.read_bytes)
+    add_extra_js_url(hass, f"{CARD_URL}?v={sha256(content).hexdigest()[:12]}")
     return True
 
 
@@ -58,7 +58,7 @@ def _remove_unused_entities(hass: HomeAssistant, entry: AirQualityConfigEntry) -
 
 async def async_setup_entry(hass: HomeAssistant, entry: AirQualityConfigEntry) -> bool:
     """Set up the station."""
-    # Az 1.x változatban más állomást is fel lehetett venni.
+    # Egy korai, nem publikus változatban más állomást is fel lehetett venni.
     if entry.unique_id != str(STATION_ID):
         raise ConfigEntryError(
             translation_domain=DOMAIN,

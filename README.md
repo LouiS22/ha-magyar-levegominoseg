@@ -30,7 +30,7 @@ Home Assistant 2026.2 vagy újabb kell hozzá.
 ### ZIP-ből, a telepítővel
 
 1. Töltsd le a legfrissebb kiadás forráskódját (**Source code, zip**), és csomagold ki a Home Assistant konfigurációs mappájába.
-2. A Terminal kiegészítőben futtasd a kicsomagolt mappából a telepítőt, például: `sh /config/ha-magyar-levegominoseg-2.4.1/install.sh`
+2. A Terminal kiegészítőben futtasd a kicsomagolt mappából a telepítőt, például: `sh /config/ha-magyar-levegominoseg-1.0.0/install.sh`
 3. Indítsd újra a Home Assistantot.
 
 ### Kézzel
@@ -102,9 +102,7 @@ pollutants:
 
 *A Kompakt a hat fokozattal, kitalált értékekkel.*
 
-### Frissítés az 1.x változatról
-
-Futtasd újra a telepítőt, és indítsd újra a Home Assistantot. Ha korábban más állomást vettél fel, töröld a bejegyzését az Eszközök és szolgáltatások oldalon, utána add hozzá az integrációt.
+### Automatizálás
 
 Az index állapotai: `excellent`, `good`, `moderate`, `poor`, `very_poor`, `extremely_poor`. A `level` attribútum ugyanez számként, 1-től 6-ig. Példa automatizálásra:
 
