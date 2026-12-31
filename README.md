@@ -14,8 +14,10 @@ A Budapest Teleki tér mérőállomás óránkénti adatai a HungaroMet mérőh�
 
 ## Mit kapsz
 
-- **Kártya**: az aktuális fokozat, az utolsó mérések és 72 órás idősor szennyezőnként. Követi a világos és a sötét témát.
+- **Kártya** három választható megjelenéssel: az aktuális fokozat, az utolsó mérések és az elmúlt 72 óra. Követi a világos és a sötét témát.
 - **Szenzorok**: levegőminőségi index, a forrás által adott szennyezők és az utolsó érték ideje. Automatizálásban is használhatók.
+- **Három adatforrás**: HungaroMet, Open-Meteo vagy a saját szenzoraid.
+- **Magyar és angol nyelv**, a Home Assistant nyelvétől függetlenül.
 
 Home Assistant 2026.2 vagy újabb kell hozzá.
 
@@ -33,9 +35,17 @@ Home Assistant 2026.2 vagy újabb kell hozzá.
 2. A Terminal kiegészítőben futtasd a kicsomagolt mappából a telepítőt, például: `sh /config/ha-magyar-levegominoseg-1.0.0/install.sh`
 3. Indítsd újra a Home Assistantot.
 
+Ha a telepítő nem találja a konfigurációs mappát, add meg neki: `sh install.sh --config /utvonal`
+
 ### Kézzel
 
 Másold a `custom_components/hu_levegominoseg` mappát a konfigurációs mappád `custom_components` könyvtárába, majd indítsd újra a Home Assistantot.
+
+### Frissítés
+
+A HACS jelzi az új változatot. ZIP-ből telepítve futtasd újra a telepítőt az új csomagból. Mindkét esetben indítsd újra a Home Assistantot, majd töltsd újra az oldalt. A beállítások, a szenzorok és a kártyák megmaradnak.
+
+**2.x változatról jössz?** A számozás újraindult, az 1.0.0 az újabb. A HACS ezt nem jelzi frissítésként: a ⋮ menüben töltsd le újra, és válaszd az 1.0.0-t.
 
 ## Beállítás
 
@@ -43,7 +53,7 @@ Másold a `custom_components/hu_levegominoseg` mappát a konfigurációs mappád
 2. **Frissítsd az oldalt**: számítógépen Ctrl+F5, telefonon zárd be teljesen, majd nyisd meg újra az alkalmazást.
 3. A műszerfalon: **Kártya hozzáadása > Kártya szerint**, és keress rá a **Teleki téri levegőminőség** névre. A kártya magától megtalálja az adatokat, erőforrást nem kell felvenni.
 
-**Nem látod a kártyát a választóban?** Letöltés és újraindítás után az integrációt is hozzá kell adni (1. pont), a kártya csak ezután töltődik be. Ha ez megvan, frissítsd az oldalt. A választó az **Entitás szerint** füllel nyílik meg, a kártya a **Kártya szerint** fülön van.
+**Nem látod a kártyát a választóban?** Letöltés és újraindítás után az integrációt is hozzá kell adni (1. pont), a kártya csak ezután töltődik be. Ha ez megvan, frissítsd az oldalt. A választó az **Entitás szerint** füllel nyílik meg, a kártya a **Kártya szerint** fülön van. Home Assistant 2026.6-tól az **Entitás szerint** fülön is megjelenik, ha a Teleki tér valamelyik szenzorát választod.
 
 ### Nyelv
 
@@ -53,11 +63,11 @@ A kártya, a szenzorok és a beállító ablakok alapból magyarul jelennek meg,
 
 Később a fogaskerék ikonnal állíthatod át: **Beállítások > Eszközök és szolgáltatások > Teleki téri levegőminőség**.
 
-| Forrás | Mit ad |
-|---|---|
-| **HungaroMet** (alap) | A Teleki tér mérőállomásának mért adatai: PM2,5, PM10, NO₂ |
-| **Open-Meteo** | A CAMS európai modell számított értékei a Teleki tér környékére (kb. 11 km-es rács): PM2,5, PM10, NO₂, O₃, SO₂, CO. Csak nem kereskedelmi célra ingyenes. |
-| **Saját szenzorok** | Bármely Home Assistant-szenzor, amelynek mértékegysége µg/m³ vagy mg/m³ |
+| Forrás | Mit ad | Frissítés |
+|---|---|---|
+| **HungaroMet** (alap) | A Teleki tér mérőállomásának mért adatai: PM2,5, PM10, NO₂ | 20 percenként |
+| **Open-Meteo** | A CAMS európai modell számított értékei a Teleki tér környékére (kb. 11 km-es rács): PM2,5, PM10, NO₂, O₃, SO₂, CO. Csak nem kereskedelmi célra ingyenes. | 30 percenként |
+| **Saját szenzorok** | Bármely Home Assistant-szenzor, amelynek mértékegysége µg/m³ vagy mg/m³: PM2,5, PM10, NO₂, O₃, SO₂, CO, benzol | 5 percenként |
 
 Váltáskor az index entitása megmarad, a forrásban nem szereplő szennyezők szenzorai törlődnek.
 
@@ -75,36 +85,71 @@ A HungaroMetnél a fokozatokat a szolgáltató adja. A másik két forrásnál a
 
 Az összesített fokozatot a legrosszabb szennyező adja. A 24 órás átlaghoz legalább 18 órányi adat kell. Saját szenzoroknál a korábbi órákat a Home Assistant hosszú távú statisztikája adja, ehhez a szenzornak `state_class: measurement` beállítás kell.
 
-### Kártya YAML-ban
-
-YAML-ban, a `type` kivételével minden elhagyható:
-
-```yaml
-type: custom:magyar-levegominoseg-card
-design: varoskep        # vagy: reszecskek, kompakt
-name: Otthon
-language: hu             # vagy: en
-show_pollutants: true
-show_history: true
-animation: true
-pollutants:
-  - pm2_5
-  - no2
-```
+## Kártya
 
 ### Megjelenés
 
 - **Városkép** (`varoskep`, alapértelmezett): minél szennyezettebb a levegő, annál jobban eltűnik a párában a tér. Világos témában nappal, sötétben éjszaka van. Az idősávon visszahúzva a rajz és a fokozatok az adott órát mutatják.
-- **Részecskék** (`reszecskek`): az eredeti változat, szennyezőnkénti idősorral.
-- **Kompakt** (`kompakt`): egysoros, csempe méretű kártya. Keskenyen a fokozat látszik, szélesebben a szennyezők is. A `show_pollutants` és a `show_history` itt is működik.
+- **Részecskék** (`reszecskek`): minél szennyezettebb a levegő, annál több részecske sodródik. Szennyezőnként külön idősora van.
+- **Kompakt** (`kompakt`): egysoros, csempe méretű kártya. Keskenyen a fokozat látszik, szélesebben a szennyezők is, a legrosszabb elöl.
 
 ![A Kompakt kártya a hat fokozattal](docs/kompakt-fokozatok.svg)
 
 *A Kompakt a hat fokozattal, kitalált értékekkel.*
 
+### Beállítások
+
+Minden beállítás elérhető a kártya szerkesztőjében, és mindegyik elhagyható.
+
+| Mező | YAML | Alapérték | Mit csinál |
+|---|---|---|---|
+| Megjelenés | `design` | `varoskep` | `varoskep`, `reszecskek` vagy `kompakt` |
+| Cím | `name` | az állomás neve | A kártya címe |
+| Nyelv / Language | `language` | az integráció nyelve | `hu` vagy `en` |
+| Szennyezők listája | `show_pollutants` | `true` | A szennyezők értéke és fokozata |
+| 72 órás idősor | `show_history` | `true` | Az elmúlt 72 óra fokozatai |
+| Mozgás | `animation` | `true` | A pára és a részecskék mozgása. A Kompakt nem mozog. |
+| Megjelenített szennyezők | `pollutants` | mind | `pm2_5`, `pm10`, `no2`, `o3`, `so2`, `co`, `benzol` |
+
+```yaml
+type: custom:magyar-levegominoseg-card
+design: kompakt
+name: Otthon
+pollutants:
+  - pm2_5
+  - no2
+```
+
+## Szenzorok
+
+| Szenzor | Entitásazonosító | Érték |
+|---|---|---|
+| Levegőminőségi index | `sensor.budapest_teleki_ter_levegominosegi_index` | A hat fokozat egyike |
+| PM2,5 | `sensor.budapest_teleki_ter_pm25` | µg/m³ |
+| PM10 | `sensor.budapest_teleki_ter_pm10` | µg/m³ |
+| Nitrogén-dioxid | `sensor.budapest_teleki_ter_nitrogen_dioxid` | µg/m³ |
+| Utolsó mérés | `sensor.budapest_teleki_ter_utolso_meres` | Az utolsó érték ideje |
+
+Az Open-Meteo forrásnál ózon, kén-dioxid és szén-monoxid is van, saját szenzoroknál az, amit kiválasztottál.
+
+**Nálad más lehet az azonosító.** Az első beállításkor választott nyelvből és forrásból készül, és később nem változik. Angolul például `sensor.budapest_teleki_ter_air_quality_index`, saját szenzorokkal `sensor.sajat_szenzorok_levegominosegi_index`.
+
+Az index állapotai és a `level` attribútum értékei:
+
+| Állapot | `level` | Fokozat |
+|---|---|---|
+| `excellent` | 1 | Kiváló |
+| `good` | 2 | Jó |
+| `moderate` | 3 | Megfelelő |
+| `poor` | 4 | Szennyezett |
+| `very_poor` | 5 | Erősen szennyezett |
+| `extremely_poor` | 6 | Rendkívül szennyezett |
+
+Az index `dominant_pollutant` attribútuma a fokozatot meghatározó szennyező. A szennyezők szenzorainál a `category` attribútum a saját fokozatuk.
+
 ### Automatizálás
 
-Az index állapotai: `excellent`, `good`, `moderate`, `poor`, `very_poor`, `extremely_poor`. A `level` attribútum ugyanez számként, 1-től 6-ig. Példa automatizálásra:
+Értesítés, ha a levegő legalább „Szennyezett”:
 
 ```yaml
 triggers:
@@ -125,13 +170,24 @@ actions:
 - Alapbeállításban az integráció a HungaroMet nyilvános térképének adatszolgáltatását használja, 20 percenként. Ez nem dokumentált API: ha a HungaroMet megváltoztatja, az integrációt frissíteni kell.
 - A HungaroMetnél a mérés órája dátum és időzóna nélkül érkezik. Az integráció UTC-ként értelmezi, és magyar időre átváltva mutatja. Ezt a forrás nem dokumentálja, ezért ha egyórás eltérést látsz, jelezd.
 
+## Ha valami nem jó
+
+- **„Nincs adat” egy szennyezőnél:** az állomás épp nem közöl hozzá értéket. Magától megjelenik, amint újra van adat.
+- **„Régi adat”:** a forrás több mint 4 órája nem adott újabb értéket. A kártya az utolsót mutatja.
+- **„Még nincs fokozat”:** a 24 órás átlaghoz még nincs meg a 18 órányi adat.
+- **Az adatforrás nem érhető el:** az integráció magától újra próbálkozik. A fogaskerék ikonnal másik forrást is választhatsz.
+- **Más hiba:** nyiss egy [hibajegyet](https://github.com/LouiS22/ha-magyar-levegominoseg/issues), és csatold az integráció ⋮ menüjéből letölthető diagnosztikát.
+
 ## Változások
 
 A változatok leírása a [kiadási naplóban](CHANGELOG.md) olvasható.
 
 ## Eltávolítás
 
-Töröld az integrációt az Eszközök és szolgáltatások oldalon, majd HACS-ban a letöltést (vagy `sh install.sh --uninstall`), és indítsd újra a Home Assistantot.
+1. Vedd le a kártyát a műszerfalakról.
+2. Töröld az integrációt az Eszközök és szolgáltatások oldalon.
+3. Távolítsd el a HACS-ban, ZIP-es telepítésnél pedig így: `sh install.sh --uninstall`
+4. Indítsd újra a Home Assistantot.
 
 ---
 
@@ -139,4 +195,13 @@ Nem hivatalos projekt, nem áll kapcsolatban a HungaroMettel. Az ikon körvonala
 
 ---
 
-**English:** hourly air quality at Teleki tér, Budapest, rated on the six levels of the Hungarian index, with a dashboard card. Install it from HACS as a custom repository (type: Integration), restart Home Assistant, add the **Teleki téri levegőminőség** integration and choose **English** in the first step. Reload the page, then add the card from the **By card** tab.
+## English
+
+Hourly air quality at Teleki tér, Budapest, rated on the six levels of the Hungarian index, with a dashboard card. Requires Home Assistant 2026.2 or newer.
+
+1. In HACS, open ⋮ > **Custom repositories** and add `https://github.com/LouiS22/ha-magyar-levegominoseg` as an **Integration**. Download it and restart Home Assistant.
+2. Add the **Teleki téri levegőminőség** integration and choose **English** in the first step. The default is Hungarian, whatever language Home Assistant uses.
+3. Choose a data source: the HungaroMet station (measured), Open-Meteo (CAMS model) or your own sensors in µg/m³ or mg/m³. You can change the language and the source later with the gear icon.
+4. Reload the page, then add the card from the **By card** tab.
+
+The card has three designs: Cityscape (`varoskep`), Particles (`reszecskek`) and Compact (`kompakt`). All options are in the card editor.
