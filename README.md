@@ -21,9 +21,22 @@ A Budapest Teleki tér mérőállomás óránkénti adatai a HungaroMet mérőh�
 
 Home Assistant 2026.2 vagy újabb kell hozzá.
 
+<!-- ha-marketplace:exclude-start -->
 ## Telepítés
 
-### HACS-szal
+### Marketplace-ből (Home Assistant 2026.11-től)
+
+A HACS a 2026.11-es verziótól Marketplace néven a Home Assistant része.
+
+[![Megnyitás a Home Assistantban](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=LouiS22&repository=ha-magyar-levegominoseg&category=integration)
+
+Vagy kézzel:
+
+1. **Beállítások > Marketplace > Hozzáadás hivatkozásból**: a **GitHub-hivatkozás** mezőbe illeszd be ezt a címet: `https://github.com/LouiS22/ha-magyar-levegominoseg`. Ha még nem kapcsoltad össze a GitHub-fiókoddal, előbb ezt kéri.
+2. Nyisd meg a listában a **Teleki téri levegőminőség** bejegyzést, és válaszd a **Telepítés** gombot.
+3. Ha a Home Assistant újraindítást kér, indítsd újra.
+
+### HACS-szal (Home Assistant 2026.10-ig)
 
 1. HACS > ⋮ > **Egyéni tárolók**: add hozzá ezt a címet: `https://github.com/LouiS22/ha-magyar-levegominoseg`, típusa **Integráció**.
 2. Keresd meg a **Teleki téri levegőminőség** bejegyzést, és töltsd le.
@@ -32,7 +45,7 @@ Home Assistant 2026.2 vagy újabb kell hozzá.
 ### ZIP-ből, a telepítővel
 
 1. Töltsd le a legfrissebb kiadás forráskódját (**Source code, zip**), és csomagold ki a Home Assistant konfigurációs mappájába.
-2. A Terminal kiegészítőben futtasd a kicsomagolt mappából a telepítőt, például: `sh /config/ha-magyar-levegominoseg-1.0.0/install.sh`
+2. A Terminal kiegészítőben futtasd a kicsomagolt mappából a telepítőt, például: `sh /config/ha-magyar-levegominoseg-1.0.1/install.sh`
 3. Indítsd újra a Home Assistantot.
 
 Ha a telepítő nem találja a konfigurációs mappát, add meg neki: `sh install.sh --config /utvonal`
@@ -40,14 +53,17 @@ Ha a telepítő nem találja a konfigurációs mappát, add meg neki: `sh instal
 ### Kézzel
 
 Másold a `custom_components/hu_levegominoseg` mappát a konfigurációs mappád `custom_components` könyvtárába, majd indítsd újra a Home Assistantot.
+<!-- ha-marketplace:exclude-end -->
 
-### Frissítés
+## Frissítés
 
-A HACS jelzi az új változatot. ZIP-ből telepítve futtasd újra a telepítőt az új csomagból. Mindkét esetben indítsd újra a Home Assistantot, majd töltsd újra az oldalt. A beállítások, a szenzorok és a kártyák megmaradnak.
+Az új változat a **Beállítások > Frissítések** oldalon jelenik meg. ZIP-ből telepítve futtasd újra a telepítőt az új csomagból. Utána indítsd újra a Home Assistantot, majd töltsd újra az oldalt. A beállítások, a szenzorok és a kártyák megmaradnak.
 
-**2.x változatról jössz?** A számozás újraindult, az 1.0.0 az újabb. A HACS ezt nem jelzi frissítésként: a ⋮ menüben töltsd le újra, és válaszd az 1.0.0-t.
+**2.x változatról jössz?** A számozás újraindult, az 1.0.0 az újabb. Ez nem jelenik meg frissítésként: a bejegyzés ⋮ menüjében töltsd le újra, és válaszd a legfrissebb 1.x változatot.
 
 ## Beállítás
+
+[![Integráció hozzáadása](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=hu_levegominoseg)
 
 1. **Beállítások > Eszközök és szolgáltatások > Integráció hozzáadása > Teleki téri levegőminőség**. Válaszd ki a nyelvet, majd az adatforrást.
 2. **Frissítsd az oldalt**: számítógépen Ctrl+F5, telefonon zárd be teljesen, majd nyisd meg újra az alkalmazást.
@@ -186,7 +202,7 @@ A változatok leírása a [kiadási naplóban](CHANGELOG.md) olvasható.
 
 1. Vedd le a kártyát a műszerfalakról.
 2. Töröld az integrációt az Eszközök és szolgáltatások oldalon.
-3. Távolítsd el a HACS-ban, ZIP-es telepítésnél pedig így: `sh install.sh --uninstall`
+3. Távolítsd el a Marketplace-ben (Home Assistant 2026.10-ig a HACS-ban), ZIP-es telepítésnél pedig így: `sh install.sh --uninstall`
 4. Indítsd újra a Home Assistantot.
 
 ---
@@ -199,7 +215,7 @@ Nem hivatalos projekt, nem áll kapcsolatban a HungaroMettel. Az ikon körvonala
 
 Hourly air quality at Teleki tér, Budapest, rated on the six levels of the Hungarian index, with a dashboard card. Requires Home Assistant 2026.2 or newer.
 
-1. In HACS, open ⋮ > **Custom repositories** and add `https://github.com/LouiS22/ha-magyar-levegominoseg` as an **Integration**. Download it and restart Home Assistant.
+1. In **Settings > Marketplace > Add from link**, enter `https://github.com/LouiS22/ha-magyar-levegominoseg` and install it. On Home Assistant 2026.10 or older, add it in HACS under ⋮ > **Custom repositories** as an **Integration**, download it and restart Home Assistant.
 2. Add the **Teleki téri levegőminőség** integration and choose **English** in the first step. The default is Hungarian, whatever language Home Assistant uses.
 3. Choose a data source: the HungaroMet station (measured), Open-Meteo (CAMS model) or your own sensors in µg/m³ or mg/m³. You can change the language and the source later with the gear icon.
 4. Reload the page, then add the card from the **By card** tab.

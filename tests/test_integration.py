@@ -4,12 +4,14 @@ import json
 from pathlib import Path
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from homeassistant import config_entries
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
+from homeassistant.loader import async_get_integration
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 
@@ -122,6 +124,30 @@ async def test_card_is_served(hass, feed, hass_client_no_auth) -> None:
     response = await (await hass_client_no_auth()).get(CARD_URL)
     assert response.status == 200
     assert "magyar-levegominoseg-card" in await response.text()
+
+
+def _scripts(hass):
+    """Return the scripts of the card that every page loads."""
+    return [url for url in hass.data[DATA_EXTRA_MODULE_URL].urls if DOMAIN in url]
+
+
+async def test_card_follows_the_entry(hass, feed) -> None:
+    entry = await _setup(hass)
+    version = (await async_get_integration(hass, DOMAIN)).version
+    assert _scripts(hass) == [f"{CARD_URL}?v={version}"]
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert len(_scripts(hass)) == 1
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert _scripts(hass) == []
+
+
+async def test_card_loads_during_outage(hass, aioclient_mock) -> None:
+    aioclient_mock.get(URL, status=500)
+    entry = await _setup(hass)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert len(_scripts(hass)) == 1
+    await hass.config_entries.async_remove(entry.entry_id)
+    assert _scripts(hass) == []
 
 
 async def _options(hass, entry, language="hu"):
@@ -249,7 +275,7 @@ async def test_own_sensors_use_recorded_hours(recorder_mock, hass, feed) -> None
         StatisticMetaData,
     )
     from homeassistant.components.recorder.statistics import async_import_statistics
-    from pytest_homeassistant_custom_component.components.recorder.common import (
+    from pytest_homeassistant.components.recorder.common import (
         async_wait_recording_done,
     )
 
