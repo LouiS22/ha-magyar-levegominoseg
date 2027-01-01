@@ -1,5 +1,24 @@
 # Kiadási napló
 
+## 1.0.1 (2027-01-01)
+
+Igazodás a Home Assistant Marketplace előírásaihoz. A szenzorok működése nem változik.
+
+### Javítások
+
+- A kártya akkor is betöltődik, ha induláskor nem érhető el az adatforrás.
+- Az integráció törlése után a kártya szkriptje azonnal eltűnik, nem csak a következő újraindításkor.
+- Frissítés után a böngésző biztosabban az új kártyafájlt tölti be.
+
+### Változások
+
+- A manifest megadja, hogyan éri el az integráció az adatokat (`connectivity`), így a Marketplace szűrőjében is megtalálható.
+- A tesztek a Home Assistant hivatalos tesztcsomagjára álltak át, és minden módosításkor maguktól lefutnak.
+
+### Dokumentáció
+
+- A README a Marketplace-es telepítéssel kezd, és gombbal nyitja meg a telepítést és a beállítást. A Marketplace-ben a telepítési rész nem jelenik meg.
+
 ## 1.0.0 (2026-12-31)
 
 A Budapest Teleki tér mérőállomás levegőminősége a Home Assistantban, saját grafikus kártyával.

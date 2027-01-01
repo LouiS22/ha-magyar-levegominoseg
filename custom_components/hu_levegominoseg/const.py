@@ -75,8 +75,9 @@ UPDATE_INTERVALS: Final[dict[str, timedelta]] = {
 }
 HISTORY_HOURS: Final = 72
 
-CARD_FILENAME: Final = "magyar-levegominoseg-card.js"
-CARD_URL: Final = f"/{DOMAIN}/{CARD_FILENAME}"
+FRONTEND_URL: Final = f"/{DOMAIN}"
+FRONTEND_DIR: Final = "frontend"
+CARD_URL: Final = f"{FRONTEND_URL}/magyar-levegominoseg-card.js"
 
 # A hivatalos index hat fokozata, a legjobbtól a legrosszabbig.
 LEVELS: Final = (
